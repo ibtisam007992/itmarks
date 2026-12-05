@@ -2,6 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>مختبر تصميم مواقع الويب — الصف العاشر</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -173,6 +174,9 @@ pre.qcode{direction:ltr;text-align:left;background:var(--ide);color:#d4d4d4;bord
 .rt tr.rok td{background:#f0fbf5}.rt tr.rno td{background:#fff3f4}
 .rt tfoot td{background:var(--green-l);font-weight:800}
 @media print{.brand,#status,#sendBtn,#printBtn,#copyBtn,#sendMsg,#fx,#toast{display:none!important}body{background:#fff}.card{box-shadow:none;border:0}.rtw{overflow:visible}}
+.badges{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:6px 0}
+.bdg{background:#fff7e0;border:2px solid var(--gold);border-radius:99px;padding:3px 14px;font-weight:800;color:#6b4500}
+.honor{display:block;margin:12px 0;font-size:14px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -278,6 +282,8 @@ pre.qcode{direction:ltr;text-align:left;background:var(--ide);color:#d4d4d4;bord
       <div class="msg" id="rMsg"></div>
       <div class="rows" id="rRows"></div>
       <div id="rep" class="rep"><h2 class="t" style="margin-top:6px">📑 التقرير التفصيلي للدرجات</h2><div id="repBody"></div></div>
+      <div id="badges" class="badges"></div>
+      <label class="honor"><input type="checkbox" id="honor"> أوافق على إدراج اسمي في لوحة شرف شعبتي (تراها المعلمة فقط)</label>
       <button class="btn red" id="sendBtn">📤 إرسال النتيجة للمعلمة</button>
       <button class="btn ghost" id="printBtn" style="margin-inline-start:8px">🖨 طباعة / حفظ PDF</button>
       <button class="btn ghost" id="copyBtn" style="margin-inline-start:8px">📋 نسخ النتيجة</button>
@@ -286,7 +292,7 @@ pre.qcode{direction:ltr;text-align:left;background:var(--ide);color:#d4d4d4;bord
   </section>
 </main>
 
-<div class="inter" id="inter" hidden><div class="card"><p class="big" id="iEmoji">🎉</p><h2 class="t" id="iTitle"></h2><p id="iText" class="sub"></p><button class="btn" id="iBtn">متابعة</button></div></div>
+<div class="inter" id="inter" hidden><div class="card"><p class="big" id="iEmoji">🎉</p><h2 class="t" id="iTitle"></h2><p id="iText" class="sub"></p><button class="btn" id="iBtn">متابعة</button> <button class="btn ghost" id="iCancel" hidden>رجوع</button></div></div>
 <div id="toast"></div>
 <canvas id="fx"></canvas>
 
@@ -360,7 +366,14 @@ function updateStatus(){
   $("#scoreNow").textContent = fmt(total());
   [1,2,3].forEach(i=>{const d=$("#d"+i);d.className="dot"+(S.stage===i?" on":"")+(S.stage>i?" done":"")});
 }
+function askConfirm(emoji,title,text,yes,cb){
+  $("#iEmoji").textContent=emoji;$("#iTitle").textContent=title;$("#iText").innerHTML=text;$("#iBtn").textContent=yes;
+  $("#iCancel").hidden=false;$("#inter").hidden=false;
+  $("#iCancel").onclick=function(){$("#inter").hidden=true;$("#iCancel").hidden=true};
+  $("#iBtn").onclick=function(){$("#inter").hidden=true;$("#iCancel").hidden=true;cb()};
+}
 function interlude(emoji,title,text,btn,cb){
+  $("#iCancel").hidden=true;
   $("#iEmoji").textContent=emoji;$("#iTitle").textContent=title;$("#iText").innerHTML=text;$("#iBtn").textContent=btn;
   $("#inter").hidden=false;sfx.win();confetti();
   $("#iBtn").onclick=()=>{$("#inter").hidden=true;cb()};
@@ -413,7 +426,7 @@ $("#startBtn").onclick=async()=>{
   // تسجيل المحاولة
   attempts++; lset(k,{attempts:attempts,submitted:false});
   if(SCRIPT_URL){ try{ fetch(SCRIPT_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"start",key:k,cls:cls,name:full||two,id:uid()})}); }catch(e){} }
-  Object.assign(S,{id:uid(),two:two,full:full,cls:cls,key:k,attempt:attempts,stage:1,cur:0,qlog:{2:[],3:[]}});
+  Object.assign(S,{id:uid(),two:two,full:full,cls:cls,key:k,attempt:attempts,stage:1,cur:0,qlog:{2:[],3:[]},q3:drawQ3(),sent:false});
   $("#status").hidden=false;updateStatus();sfx.ok();
   toast("هذه محاولتك رقم "+attempts+" من "+MAX_ATTEMPTS+(attempts===MAX_ATTEMPTS?" (الأخيرة) — لا تغلقي الصفحة قبل إرسال النتيجة":""));
   initS1();show("s1");
@@ -617,12 +630,28 @@ const QUIZ3 = [
  {lvl:2,kind:"",q:"أي سمة تجعل الرابط يُفتح في علامة تبويب جديدة؟",opts:[O('target="_blank"',1),O('target="_self"',1),O('href="_new"',1),O('rel="blank"',1)],ans:0,why:'target="_blank" يفتح الصفحة في تبويب جديد، و_self يفتحها في النافذة نفسها.'},
  {lvl:3,kind:"",q:"ما الذي سيظهر في المتصفح عند تنفيذ الكود الآتي؟",code:'<ol type="a">\n  <li>صلالة</li>\n  <li>طاقة</li>\n</ol>',opts:[O("قائمة ترقيمها بالحروف a ثم b"),O("قائمة بنقاط دائرية"),O("قائمة بالأرقام 1 ثم 2"),O("لن تظهر أي قائمة")],ans:0,why:"الوسم <ol> قائمة مرتبة، والسمة type=\"a\" تجعل الترقيم بالحروف."},
  {lvl:3,kind:"",q:"اكتشفي الخطأ البرمجي في الكود الآتي:",code:'<img scr="Images_Videos/beach.jpg" width="600" height="400" alt="شاطئ">',opts:[O("كُتبت scr بدلًا من src في سمة مصدر الصورة"),O("يجب إضافة وسم إغلاق </img>"),O("قيمة width يجب أن تكون نصًا"),O("لا يمكن استخدام alt مع الوسم <img>")],ans:0,why:"الصواب src (source). والوسم <img> فارغ لا يحتاج وسم إغلاق."},
- {lvl:3,kind:"",q:"في الكود الآتي، كيف سيظهر الصف الثاني من الجدول؟",code:'<table border="1">\n  <tr><td>1</td><td>2</td></tr>\n  <tr><td colspan="2">3</td></tr>\n</table>',opts:[O("خلية واحدة تمتد على عرض العمودين"),O("خليتان متساويتان"),O("ثلاث خلايا"),O("لن يظهر الصف الثاني")],ans:0,why:'colspan="2" تدمج خليتين أفقيًا فتظهر خلية واحدة بعرض العمودين.'}
+ {lvl:3,kind:"",q:"في الكود الآتي، كيف سيظهر الصف الثاني من الجدول؟",code:'<table border="1">\n  <tr><td>1</td><td>2</td></tr>\n  <tr><td colspan="2">3</td></tr>\n</table>',opts:[O("خلية واحدة تمتد على عرض العمودين"),O("خليتان متساويتان"),O("ثلاث خلايا"),O("لن يظهر الصف الثاني")],ans:0,why:'colspan="2" تدمج خليتين أفقيًا فتظهر خلية واحدة بعرض العمودين.'},
+ {lvl:1,kind:"",q:"أي برنامج يمكن استخدامه لكتابة مستندات HTML؟",opts:[O("Visual Studio Code"),O("Windows Media Player"),O("Paint"),O("Calculator")],ans:0,why:"برنامج Visual Studio Code (أو Notepad) محرر نصوص يُستخدم لكتابة مستندات HTML."},
+ {lvl:1,kind:"",q:"ما امتداد الملف الذي تُحفظ به صفحة الويب المكتوبة بلغة HTML؟",opts:[O(".html",1),O(".docx",1),O(".txt",1),O(".jpg",1)],ans:0,why:"تُحفظ مستندات HTML بالامتداد html (أو htm)."},
+ {lvl:1,kind:"",q:"أي وسم يُستخدم لإدراج خط أفقي فاصل بين محتويات الصفحة؟",opts:[O("<hr>",1),O("<br>",1),O("<p>",1),O("<h1>",1)],ans:0,why:"<hr> اختصار horizontal rule أي خط أفقي."},
+ {lvl:2,kind:"",q:"ما وظيفة الوسم <br>؟",opts:[O("بداية سطر جديد داخل الفقرة"),O("إدراج خط فاصل"),O("إنشاء عنوان رئيسي"),O("إدراج صورة")],ans:0,why:"<br> (break) وسم فارغ يبدأ سطرًا جديدًا ولا يحتاج وسم إغلاق."},
+ {lvl:2,kind:"",q:"أي وسم يُستخدم لإنشاء رابط تشعبي؟",opts:[O("<a>",1),O("<link>",1),O("<img>",1),O("<nav>",1)],ans:0,why:"الوسم <a> (anchor) مع السمة href يحدد وجهة الرابط."},
+ {lvl:2,kind:"",q:"أي وسم يُستخدم لإنشاء شريط التنقل بين صفحات الموقع؟",opts:[O("<nav>",1),O("<menu>",1),O("<footer>",1),O("<hgroup>",1)],ans:0,why:"الوسم <nav> يحدد شريط التنقل ويضم روابط الصفحات."},
+ {lvl:2,kind:"",q:"أي سمة تُستخدم لإظهار حدود الجدول؟",opts:[O("border",1),O("colspan",1),O("src",1),O("align",1)],ans:0,why:"السمة border في الوسم <table> تحدد سمك حدود الجدول."},
+ {lvl:2,kind:"",q:"ما وظيفة السمة alt في وسم الصورة <img>؟",opts:[O("عرض نص بديل إذا تعذّر عرض الصورة"),O("تحديد حجم الصورة"),O("تحديد مسار الصورة"),O("تدوير الصورة")],ans:0,why:"alt تعرض نصًا بديلًا عند تعذّر عرض الصورة."},
+ {lvl:3,kind:"",q:"كيف ستظهر عناصر القائمة في الكود الآتي؟",code:'<ul type="square">\n  <li>مسقط</li>\n  <li>صلالة</li>\n</ul>',opts:[O("بنقاط مربعة الشكل"),O("بأرقام متسلسلة"),O("بنقاط دائرية"),O("بحروف أبجدية")],ans:0,why:'القائمة غير المرتبة <ul> مع type="square" تعرض نقاطًا مربعة.'},
+ {lvl:3,kind:"",q:"اكتشفي الخطأ البرمجي في الجدول الآتي:",code:'<table border="1">\n  <tr><td>الاسم</td><td>الصف</td>\n</table>',opts:[O("نقص وسم إغلاق الصف </tr>"),O("لا يمكن استخدام <td> داخل <tr>"),O("يجب حذف السمة border"),O("يجب إغلاق الجدول بـ </tr>")],ans:0,why:"كل صف <tr> يجب أن يُغلق بـ </tr> قبل إغلاق الجدول."},
+ {lvl:3,kind:"",q:"ما الذي سيظهر في المتصفح عند تنفيذ الكود الآتي؟",code:'<p>مرحبًا<br>بكم</p>',opts:[O("كلمة «مرحبًا» في سطر وكلمة «بكم» في السطر التالي"),O("الكلمتان في سطر واحد"),O("خط فاصل بين الكلمتين"),O("لن يظهر شيء")],ans:0,why:"الوسم <br> يبدأ سطرًا جديدًا داخل الفقرة."}
 ];
+const Q3_PICK={1:3,2:4,3:3};
+function drawQ3(){
+  var out=[];[1,2,3].forEach(function(l){out=out.concat(shuffle(QUIZ3.filter(function(q){return q.lvl===l})).slice(0,Q3_PICK[l]))});
+  return out;
+}
 const LV={0:["مستوى المرحلة","lv0"],1:["مستوى سهل 🟢","lv1"],2:["مستوى متوسط 🟡","lv2"],3:["تحدٍّ برمجي متقدم 🔴","lv3"]};
 
 function startQuiz(stage){
-  const data = stage===2?QUIZ2:QUIZ3, per = stage===2?2:1;
+  const data = stage===2?QUIZ2:(S.q3||(S.q3=drawQ3())), per = stage===2?2:1;
   const items = data.map(d=>{
     if(d.fixed) return {...d,order:d.opts.map((_,i)=>i)};
     const order=shuffle(d.opts.map((_,i)=>i)); return {...d,order};
@@ -687,6 +716,7 @@ function showResult(){
   const row=(n,g,m)=>`<div class="rrow"><div class="top"><span>${n}</span><bdi dir="ltr">${fmt(g)} / ${m}</bdi></div><div class="bar"><i style="width:${g/m*100}%"></i></div></div>`;
   $("#rRows").innerHTML=row("المرحلة 1: النشاط العملي (VS Code)",s.practical,20)+row("المرحلة 2: الاختبار القصير",s.quiz,10)+row("المرحلة 3: النشاط الإثرائي",s.enr,10);
   $("#repBody").innerHTML=reportHTML();
+  $("#badges").innerHTML=badgeList().map(function(x){return '<span class="bdg" title="'+esc(x[2])+'">'+x[0]+" "+esc(x[1])+"</span>"}).join("");
   show("result"); sfx.win(); confetti(innerWidth/2,innerHeight/3,160);
   
 }
@@ -695,7 +725,7 @@ function detailText(stage){
     var x=S.st[i], w=x?x.wrong:0, ex=w?" ("+w+" محاولة خاطئة)":"";
     return (x&&x.done) ? (i+1)+") "+st.title+": ✔ "+fmt(S.s1[i])+"/"+st.pts+ex : (i+1)+") "+st.title+": ✖ لم تُنجز 0/"+st.pts+ex;
   }).join("\n");
-  var data=stage===2?QUIZ2:QUIZ3, per=stage===2?2:1, log=(S.qlog&&S.qlog[stage])||[], LVN={1:"سهل",2:"متوسط",3:"تحدٍّ"};
+  var data=stage===2?QUIZ2:(S.q3||[]), per=stage===2?2:1, log=(S.qlog&&S.qlog[stage])||[], LVN={1:"سهل",2:"متوسط",3:"تحدٍّ"};
   return data.map(function(d,i){
     var l=log[i], lv=(stage===3&&LVN[d.lvl])?" ["+LVN[d.lvl]+"]":"";
     if(!l) return "س"+(i+1)+lv+": ✖ لم تُجب 0/"+per;
@@ -710,7 +740,7 @@ function reportItems(){
       note:x.done?(x.wrong?"خُصم "+fmt(st.pts-got)+" بسبب "+x.wrong+" محاولة خاطئة":"أُنجزت من المحاولة الأولى"):("لم تُنجز"+(x.wrong?" ("+x.wrong+" محاولة خاطئة)":""))});
   });
   [2,3].forEach(function(stage){
-    var data=stage===2?QUIZ2:QUIZ3, per=stage===2?2:1, log=(S.qlog&&S.qlog[stage])||[];
+    var data=stage===2?QUIZ2:(S.q3||[]), per=stage===2?2:1, log=(S.qlog&&S.qlog[stage])||[];
     data.forEach(function(d,i){
       var l=log[i], lv=(stage===3&&n1[d.lvl])?"["+n1[d.lvl]+"] ":"", right=l&&l.ok;
       out.push({stage:stage,no:i+1,item:lv+d.q.slice(0,80),res:!l?"✖ لم تُجب":(right?"✔ صحيحة":"✖ خاطئة"),ok:!!right,got:right?per:0,max:per,
@@ -734,7 +764,7 @@ function payload(status){
   const s=sc(), now=new Date();
   return { id:S.id, key:S.key, attempt:S.attempt, status:status||"جارية", clientTime:now.toISOString(),
     two:S.two, full:S.full, cls:S.cls, practical:s.practical, quiz:s.quiz, enrichment:s.enr, total:s.practical+s.quiz+s.enr,
-    d1:detailText(1), d2:detailText(2), d3:detailText(3), items:reportItems() };
+    d1:detailText(1), d2:detailText(2), d3:detailText(3), items:reportItems(), honor:!!($("#honor")&&$("#honor").checked) };
 }
 /* إرسال تلقائي للتقدم بعد كل خطوة/سؤال (لا يمنع المتابعة إن فشل) */
 function sync(status){
@@ -742,7 +772,19 @@ function sync(status){
   try{ fetch(SCRIPT_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(Object.assign({action:"progress"},payload(status)))}).catch(function(){}); }catch(e){}
 }
 function markSent(){ const b=$("#sendBtn"); b.disabled=true; b.textContent="✔ تم الإرسال"; $("#sendMsg").className="sendmsg ok"; $("#sendMsg").textContent="تم إرسال نتيجتك إلى المعلمة. بارك الله في جهدك! 🌟"; }
-$("#sendBtn").onclick=async()=>{
+function badgeList(){
+  var b=[], s=sc(), allFirst=S.st.length&&S.st.every(function(x){return x.done&&x.wrong===0});
+  if(allFirst) b.push(["🥇","نجمة الأكواد","أنجزتِ كل خطوات VS Code من المحاولة الأولى"]);
+  if(s.quiz===10) b.push(["🎯","قنّاصة الإجابات","درجة كاملة في الاختبار القصير"]);
+  if(s.enr>=9) b.push(["🧠","عقل برمجي","٩ أو أكثر في النشاط الإثرائي"]);
+  if(S.attempt===1&&total()>=36) b.push(["⚡","من المحاولة الأولى","نتيجة ممتازة من أول محاولة"]);
+  if(total()===40) b.push(["🏆","الدرجة الكاملة","40 من 40"]);
+  return b;
+}
+$("#sendBtn").onclick=function(){
+  askConfirm("📤","تأكيد تسليم النتيجة","بعد الإرسال <b>يُغلق التسليم</b> ولا يمكنك إرسال نتيجة أخرى.<br>مجموعك الحالي: <b><bdi dir=\"ltr\">"+fmt(total())+" / 40</bdi></b>","نعم، أرسلي",doSend);
+};
+const doSend=async()=>{
   const m=$("#sendMsg"), b=$("#sendBtn");
   if(S.sent) return;
   if(!SCRIPT_URL){ m.className="sendmsg no"; m.textContent="⚠ لم يُضبط رابط Google Apps Script بعد. اطلبي من المعلمة تحديث الملف، أو استخدمي زر «نسخ النتيجة»."; return; }
