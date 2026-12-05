@@ -223,7 +223,7 @@ pre.qcode{direction:ltr;text-align:left;background:var(--ide);color:#d4d4d4;bord
           <li>ثلاث مراحل من <b>40 درجة</b>: نشاط عملي (20) · اختبار قصير (10) · نشاط إثرائي (10).</li>
           <li>في النشاط العملي تسحبين الأكواد الصحيحة إلى مكانها (أو تنقرين الكود ثم المكان).</li>
           <li>تُرسل درجاتك للمعلمة تلقائيًا بعد كل خطوة وسؤال، ثم اضغطي «إرسال» في النهاية لتسليم نتيجتك.</li>
-          <li>لكل طالبة <b>محاولتان فقط</b> لإتمام المراحل الثلاث، ويُغلق التسليم بعد إرسال النتيجة.</li>
+          <li>لكل طالبة <b>٥ محاولات فقط</b> لإتمام المراحل الثلاث، ويُغلق التسليم بعد إرسال النتيجة.</li>
           <li>كل محاولة خاطئة تخصم نصف درجة من الخطوة، ولن تقل الخطوة عن نصف درجتها إن أكملتِها.</li>
         </ul>
       </div>
@@ -393,7 +393,7 @@ function suggest(){
 }
 $("#cls").addEventListener("change",()=>{$("#full").value="";suggest();if($("#cls").value)$("#two").focus()});
 $("#two").addEventListener("input",()=>{$("#full").value="";suggest()});
-const MAX_ATTEMPTS = 2;
+const MAX_ATTEMPTS = 5;
 const keyOf = (cls,two,full) => norm(cls+"|"+(full||two));
 function lget(k){try{return JSON.parse(localStorage.getItem("it10_"+k))||{attempts:0,submitted:false}}catch(e){return {attempts:0,submitted:false}}}
 function lset(k,v){try{localStorage.setItem("it10_"+k,JSON.stringify(v))}catch(e){}}
@@ -422,7 +422,7 @@ $("#startBtn").onclick=async()=>{
   }
   btn.disabled=false; btn.textContent="ابدئي الرحلة 🚀";
   if(submitted){err.textContent="✔ سبق أن سلّمتِ نتيجتك للمعلمة، ولا يمكن التسليم مرة أخرى.";return}
-  if(attempts>=MAX_ATTEMPTS){err.textContent="انتهت محاولاتك (محاولتان فقط). تواصلي مع معلمتك إن احتجتِ إلى فتح محاولة جديدة.";return}
+  if(attempts>=MAX_ATTEMPTS){err.textContent="انتهت محاولاتك (٥ محاولات فقط). تواصلي مع معلمتك إن احتجتِ إلى فتح محاولة جديدة.";return}
   // تسجيل المحاولة
   attempts++; lset(k,{attempts:attempts,submitted:false});
   if(SCRIPT_URL){ try{ fetch(SCRIPT_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"start",key:k,cls:cls,name:full||two,id:uid()})}); }catch(e){} }

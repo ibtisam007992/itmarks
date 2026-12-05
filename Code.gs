@@ -14,7 +14,7 @@
 const RESULTS = 'النتائج';
 const ATTEMPTS = 'المحاولات';
 const TZ = 'Asia/Muscat';
-const MAX_ATTEMPTS = 2;
+const MAX_ATTEMPTS = 5;
 const DONE = 'مسلّمة';
 const NOTIFY = true;   // إرسال بريد للمعلمة عند كل تسليم (حد Gmail اليومي ≈100 رسالة)
 const SUMMARY = 'الملخص';
