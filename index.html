@@ -208,6 +208,7 @@ pre.qcode{direction:ltr;text-align:left;background:var(--ide);color:#d4d4d4;bord
         <ul>
           <li>ثلاث مراحل من <b>40 درجة</b>: نشاط عملي (20) · اختبار قصير (10) · نشاط إثرائي (10).</li>
           <li>في النشاط العملي تسحبين الأكواد الصحيحة إلى مكانها (أو تنقرين الكود ثم المكان).</li>
+          <li>تُرسل درجاتك للمعلمة تلقائيًا بعد كل خطوة وسؤال، ثم اضغطي «إرسال» في النهاية لتسليم نتيجتك.</li>
           <li>لكل طالبة <b>محاولتان فقط</b> لإتمام المراحل الثلاث، ويُغلق التسليم بعد إرسال النتيجة.</li>
           <li>كل محاولة خاطئة تخصم نصف درجة من الخطوة، ولن تقل الخطوة عن نصف درجتها إن أكملتِها.</li>
         </ul>
@@ -266,6 +267,7 @@ pre.qcode{direction:ltr;text-align:left;background:var(--ide);color:#d4d4d4;bord
       <div class="total" id="rTotal"></div>
       <div class="msg" id="rMsg"></div>
       <div class="rows" id="rRows"></div>
+      <details id="rDet" style="text-align:start;margin:10px 0 18px"><summary style="cursor:pointer;font-weight:700">🔎 تفصيل إجاباتك</summary><div id="rDetBody" style="white-space:pre-line;line-height:1.9;margin-top:8px"></div></details>
       <button class="btn red" id="sendBtn">📤 إرسال النتيجة للمعلمة</button>
       <button class="btn ghost" id="copyBtn" style="margin-inline-start:8px">📋 نسخ النتيجة</button>
       <div class="sendmsg" id="sendMsg"></div>
@@ -400,7 +402,7 @@ $("#startBtn").onclick=async()=>{
   // تسجيل المحاولة
   attempts++; lset(k,{attempts:attempts,submitted:false});
   if(SCRIPT_URL){ try{ fetch(SCRIPT_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"start",key:k,cls:cls,name:full||two,id:uid()})}); }catch(e){} }
-  Object.assign(S,{two:two,full:full,cls:cls,key:k,attempt:attempts,stage:1,cur:0});
+  Object.assign(S,{id:uid(),two:two,full:full,cls:cls,key:k,attempt:attempts,stage:1,cur:0,qlog:{2:[],3:[]}});
   $("#status").hidden=false;updateStatus();sfx.ok();
   toast("هذه محاولتك رقم "+attempts+" من "+MAX_ATTEMPTS+(attempts===MAX_ATTEMPTS?" (الأخيرة) — لا تغلقي الصفحة قبل إرسال النتيجة":""));
   initS1();show("s1");
@@ -573,7 +575,7 @@ function finishStep(){
   const w=S.st[i].wrong, got=S.s1[i];
   $("#stepMsg").textContent = (w===0?"🌟 ممتاز! من المحاولة الأولى — ":"✔ أحسنتِ — ")+`حصلتِ على ${fmt(got)} من ${ST[i].pts}`;
   $("#s1bar").style.width=((i+1)/ST.length*100)+"%"; $("#s1barTxt").textContent=`${i+1} من ${ST.length} خطوات مكتملة`;
-  sfx.win(); confetti(innerWidth/2,innerHeight/2,50);
+  sync(); sfx.win(); confetti(innerWidth/2,innerHeight/2,50);
   const nb=$("#nextStep"); nb.hidden=false; nb.textContent = i===ST.length-1 ? "إنهاء النشاط العملي ✔" : "الخطوة التالية ◀";
   nb.focus();
 }
@@ -642,7 +644,7 @@ function startQuiz(stage){
       b.disabled=true; const v=+b.dataset.oi;
       if(v===d.ans) b.classList.add("right"); else if(v===oi) b.classList.add("wrong");
     });
-    store[i]=right?per:0; updateStatus();
+    store[i]=right?per:0; S.qlog[stage][i]={ok:right,chosen:d.opts[oi].t}; updateStatus(); sync();
     right?sfx.ok():sfx.bad(); if(right) confetti(innerWidth/2,innerHeight/2,25);
     root.querySelector("#fbBox").innerHTML=`<div class="fb ${right?"good":"bad"}"><b>${right?`✔ إجابة صحيحة! (+${per})`:"✖ إجابة غير صحيحة (0)"}</b><br>${esc(d.why)}</div>
       <div style="text-align:end"><button class="btn" id="nq">${i<items.length-1?"السؤال التالي ◀":"عرض نتيجة المرحلة ✔"}</button></div>`;
@@ -667,19 +669,38 @@ function message(p){
   return "💪 بداية جيدة! أعيدي قراءة الدروس وجرّبي كتابة الوسوم في VS Code، وستنجحين بإذن الله.";
 }
 function showResult(){
-  const s=sc(), t=total(); updateStatus();
+  const s=sc(), t=total(); updateStatus(); sync("أنهت المراحل");
   $("#rTitle").textContent=`النتيجة النهائية — ${S.full||S.two} · ${S.cls}`;
   $("#rTotal").innerHTML=`<bdi dir="ltr">${fmt(t)}<small> / 40</small></bdi>`;
   $("#rMsg").textContent=message(t/40*100);
   const row=(n,g,m)=>`<div class="rrow"><div class="top"><span>${n}</span><bdi dir="ltr">${fmt(g)} / ${m}</bdi></div><div class="bar"><i style="width:${g/m*100}%"></i></div></div>`;
   $("#rRows").innerHTML=row("المرحلة 1: النشاط العملي (VS Code)",s.practical,20)+row("المرحلة 2: الاختبار القصير",s.quiz,10)+row("المرحلة 3: النشاط الإثرائي",s.enr,10);
+  $("#rDetBody").textContent="النشاط العملي:\n"+detailText(1)+"\n\nالاختبار القصير:\n"+detailText(2)+"\n\nالنشاط الإثرائي:\n"+detailText(3);
   show("result"); sfx.win(); confetti(innerWidth/2,innerHeight/3,160);
   
 }
-function payload(){
+function detailText(stage){
+  if(stage===1) return ST.map(function(st,i){
+    var x=S.st[i], w=x?x.wrong:0, ex=w?" ("+w+" محاولة خاطئة)":"";
+    return (x&&x.done) ? (i+1)+") "+st.title+": ✔ "+fmt(S.s1[i])+"/"+st.pts+ex : (i+1)+") "+st.title+": ✖ لم تُنجز 0/"+st.pts+ex;
+  }).join("\n");
+  var data=stage===2?QUIZ2:QUIZ3, per=stage===2?2:1, log=(S.qlog&&S.qlog[stage])||[], LVN={1:"سهل",2:"متوسط",3:"تحدٍّ"};
+  return data.map(function(d,i){
+    var l=log[i], lv=(stage===3&&LVN[d.lvl])?" ["+LVN[d.lvl]+"]":"";
+    if(!l) return "س"+(i+1)+lv+": ✖ لم تُجب 0/"+per;
+    return l.ok ? "س"+(i+1)+lv+": ✔ "+per+"/"+per : "س"+(i+1)+lv+": ✖ 0/"+per+" (اختارت: "+String(l.chosen).slice(0,45)+")";
+  }).join("\n");
+}
+function payload(status){
   const s=sc(), now=new Date();
-  return { id:S.id, clientTime:now.toISOString(), localTime:now.toLocaleString("ar-OM",{timeZone:"Asia/Muscat"}),
-    two:S.two, full:S.full, cls:S.cls, practical:s.practical, quiz:s.quiz, enrichment:s.enr, total:s.practical+s.quiz+s.enr };
+  return { id:S.id, key:S.key, attempt:S.attempt, status:status||"جارية", clientTime:now.toISOString(),
+    two:S.two, full:S.full, cls:S.cls, practical:s.practical, quiz:s.quiz, enrichment:s.enr, total:s.practical+s.quiz+s.enr,
+    d1:detailText(1), d2:detailText(2), d3:detailText(3) };
+}
+/* إرسال تلقائي للتقدم بعد كل خطوة/سؤال (لا يمنع المتابعة إن فشل) */
+function sync(status){
+  if(!SCRIPT_URL||!S.key||S.sent) return;
+  try{ fetch(SCRIPT_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(Object.assign({action:"progress"},payload(status)))}).catch(function(){}); }catch(e){}
 }
 function markSent(){ const b=$("#sendBtn"); b.disabled=true; b.textContent="✔ تم الإرسال"; $("#sendMsg").className="sendmsg ok"; $("#sendMsg").textContent="تم إرسال نتيجتك إلى المعلمة. بارك الله في جهدك! 🌟"; }
 $("#sendBtn").onclick=async()=>{
@@ -687,7 +708,7 @@ $("#sendBtn").onclick=async()=>{
   if(S.sent) return;
   if(!SCRIPT_URL){ m.className="sendmsg no"; m.textContent="⚠ لم يُضبط رابط Google Apps Script بعد. اطلبي من المعلمة تحديث الملف، أو استخدمي زر «نسخ النتيجة»."; return; }
   b.disabled=true; b.textContent="جارٍ الإرسال…"; m.className="sendmsg"; m.textContent="";
-  const body=JSON.stringify(Object.assign({action:"submit",key:S.key,attempt:S.attempt},payload()));
+  const body=JSON.stringify(Object.assign({action:"submit"},payload("مسلّمة")));
   const opts={method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:body};
   let done=false, msg="";
   try{

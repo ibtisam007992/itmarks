@@ -1,50 +1,55 @@
 /**
  * استقبال درجات طالبات الصف العاشر (وحدة تصميم مواقع الويب) في Google Sheets
- * مع تحديد محاولتين فقط لكل طالبة، ومنع التسليم أكثر من مرة.
+ * - يُرسل التقدم تلقائيًا بعد كل خطوة/سؤال (حتى لو لم تُكمل الطالبة المراحل).
+ * - صف واحد لكل محاولة، يتحدث باستمرار، مع تفصيل كل مرحلة (✔ صحيحة ودرجتها / ✖ خاطئة).
+ * - محاولتان فقط لكل طالبة، ويُغلق التسليم بعد الإرسال النهائي.
  * ---------------------------------------------------------------
  * الخطوات:
- * 1) افتحي Google Sheets جديدًا ← الإضافات (Extensions) ← Apps Script
- * 2) احذفي الكود الموجود والصقي هذا الكود كاملًا ثم احفظي (Ctrl+S)
- * 3) شغّلي الدالة setup مرة واحدة (وافقي على الصلاحيات) لإنشاء الأوراق والأعمدة
- * 4) نشر (Deploy) ← نشر جديد (New deployment) ← النوع: تطبيق ويب (Web app)
- *      - Execute as: Me (أنا)
- *      - Who has access: Anyone (أي شخص)
- *    ثم انسخي رابط /exec وضعيه في المتغير SCRIPT_URL داخل ملف index.html
- * عند تعديل الكود لاحقًا: Deploy ← Manage deployments ← تعديل ← إصدار جديد (New version).
- * لفتح محاولة جديدة لطالبة: احذفي صفها من ورقة «المحاولات» (وصفها من ورقة «النتائج» إن سلّمت).
+ * 1) الصقي هذا الكود كاملًا في Apps Script واحفظي (Ctrl+S)
+ * 2) شغّلي الدالة setup مرة واحدة (وافقي على الصلاحيات)
+ * 3) نشر (Deploy) ← إدارة عمليات النشر (Manage deployments) ← تعديل (قلم)
+ *    ← الإصدار: إصدار جديد (New version) ← نشر. (الرابط /exec يبقى نفسه)
+ * لفتح محاولة جديدة لطالبة: احذفي صفها من ورقة «المحاولات»، وصفها من ورقة «النتائج».
  */
 const RESULTS = 'النتائج';
 const ATTEMPTS = 'المحاولات';
 const TZ = 'Asia/Muscat';
 const MAX_ATTEMPTS = 2;
-const H_RES = ['التاريخ والوقت','أول حرفين من الاسم','الاسم (اختياري)','الصف','النشاط العملي (20)','الاختبار القصير (10)','النشاط الإثرائي (10)','المجموع (40)','المعرّف','المفتاح','رقم المحاولة'];
+const DONE = 'مسلّمة';
+const H_RES = ['آخر تحديث','أول حرفين','الاسم','الصف','رقم المحاولة','الحالة','النشاط العملي (20)','الاختبار القصير (10)','النشاط الإثرائي (10)','المجموع (40)','تفصيل النشاط العملي','تفصيل الاختبار القصير','تفصيل النشاط الإثرائي','المعرّف','المفتاح'];
 const H_ATT = ['التاريخ والوقت','المفتاح','الصف','الاسم'];
+const TEXT_COLS_RES = [1,2,3,4,6,11,12,13,14,15];
 
 function setup() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
-  [[RESULTS, H_RES, [1,2,3,4,9,10]], [ATTEMPTS, H_ATT, [1,2,3,4]]].forEach(function (a) {
+  [[RESULTS, H_RES, TEXT_COLS_RES], [ATTEMPTS, H_ATT, [1,2,3,4]]].forEach(function (a) {
     const sh = ss.getSheetByName(a[0]) || ss.insertSheet(a[0]);
+    // ترحيل: إن كانت الترويسة القديمة مختلفة تُفرَّغ الورقة (بيانات تجريبية فقط)
+    if (sh.getLastRow() > 0 && String(sh.getRange(1, 1).getValue()) !== a[1][0] && a[0] === RESULTS) sh.clear();
     sh.setRightToLeft(true);
     sh.getRange(1, 1, 1, a[1].length).setValues([a[1]])
-      .setFontWeight('bold').setBackground('#0b6e4f').setFontColor('#ffffff').setHorizontalAlignment('center');
+      .setFontWeight('bold').setBackground('#0b6e4f').setFontColor('#ffffff').setHorizontalAlignment('center').setWrap(true);
     sh.setFrozenRows(1);
-    a[2].forEach(function (c) { sh.getRange(2, c, sh.getMaxRows() - 1, 1).setNumberFormat('@'); }); // نص عادي
-    sh.setColumnWidths(1, a[1].length, 150);
+    a[2].forEach(function (c) { sh.getRange(2, c, sh.getMaxRows() - 1, 1).setNumberFormat('@'); });
+    sh.setColumnWidths(1, a[1].length, 130);
   });
+  const r = ss.getSheetByName(RESULTS);
+  r.setColumnWidths(11, 3, 330);
+  r.getRange(2, 11, r.getMaxRows() - 1, 3).setWrap(true).setVerticalAlignment('top');
+  r.setColumnWidth(14, 90); r.setColumnWidth(15, 160);
 }
 
 function col_(sh, c) {
   const n = sh.getLastRow() - 1;
   return n > 0 ? sh.getRange(2, c, n, 1).getValues().map(function (r) { return String(r[0]); }) : [];
 }
-function count_(arr, v) { return arr.filter(function (x) { return x === v; }).length; }
-
 function status_(key) {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
-  return {
-    attempts: count_(col_(ss.getSheetByName(ATTEMPTS), 2), key),
-    submitted: col_(ss.getSheetByName(RESULTS), 10).indexOf(key) !== -1
-  };
+  const att = col_(ss.getSheetByName(ATTEMPTS), 2).filter(function (x) { return x === key; }).length;
+  const res = ss.getSheetByName(RESULTS), keys = col_(res, 15), st = col_(res, 6);
+  let submitted = false;
+  for (let i = 0; i < keys.length; i++) if (keys[i] === key && st[i] === DONE) { submitted = true; break; }
+  return { attempts: att, submitted: submitted };
 }
 
 function doGet(e) {
@@ -70,11 +75,18 @@ function doPost(e) {
       return out_({ ok: true, attempts: st.attempts + 1 });
     }
 
-    // submit
-    if (st.submitted) return out_({ ok: false, duplicate: true, error: 'تم التسليم سابقًا' });
-    if (st.attempts < 1) return out_({ ok: false, error: 'لا توجد محاولة مسجّلة' });
+    const isSubmit = d.action === 'submit';
+    if (st.submitted) return out_({ ok: false, duplicate: isSubmit, locked: true, error: 'تم التسليم سابقًا' });
+    if (isSubmit && st.attempts < 1) return out_({ ok: false, error: 'لا توجد محاولة مسجّلة' });
+
     const p = num_(d.practical, 20), q = num_(d.quiz, 10), r = num_(d.enrichment, 10);
-    res.appendRow([now, clean_(d.two, 4), clean_(d.full, 60), clean_(d.cls, 12), p, q, r, p + q + r, clean_(d.id, 60), key, st.attempts]);
+    const status = isSubmit ? DONE : (String(d.status) === 'أنهت المراحل' ? 'أنهت المراحل' : 'جارية');
+    const id = clean_(d.id, 60);
+    const row = [now, clean_(d.two, 4), clean_(d.full, 60), clean_(d.cls, 12), num_(d.attempt, 2), status, p, q, r, p + q + r,
+      clean_(d.d1, 1200), clean_(d.d2, 1200), clean_(d.d3, 1200), id, key];
+    const idx = col_(res, 14).indexOf(id);
+    if (idx === -1) res.appendRow(row);
+    else res.getRange(idx + 2, 1, 1, row.length).setValues([row]);
     return out_({ ok: true });
   } catch (err) {
     return out_({ ok: false, error: String(err) });
