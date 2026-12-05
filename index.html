@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مختبر تصميم مواقع الويب — الصف العاشر</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --green:#0b6e4f; --green-d:#064e38; --green-l:#e3f4ec;
+  --red:#c8102e; --red-l:#fde8ec;
+  --gold:#e9b44c; --ink:#1f2937; --mut:#64748b; --line:#dbe4df; --bg:#f4f8f6; --card:#fff;
+  --ide:#1e1e1e; --ide2:#252526; --ide3:#333337; --ide-line:#3c3c3c;
+  --r:16px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:Tajawal,"Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6;min-height:100vh}
+button{font:inherit;cursor:pointer}
+.brand{background:linear-gradient(135deg,var(--green-d),var(--green));color:#fff;text-align:center;padding:14px 12px 16px;position:relative;overflow:hidden}
+.brand:before,.brand:after{content:"";position:absolute;height:6px;left:0;right:0;bottom:0}
+.brand:before{background:linear-gradient(90deg,var(--red) 0 33%,#fff 33% 66%,var(--green) 66%)}
+.brand .l1{font-size:15px;opacity:.9;letter-spacing:.3px}
+.brand .l2{font-size:17px;font-weight:700}
+.brand .l3{font-size:20px;font-weight:800;margin-top:2px}
+#status{position:sticky;top:0;z-index:30;background:#fff;border-bottom:1px solid var(--line);box-shadow:0 2px 10px rgba(0,0,0,.05);padding:8px 14px;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between}
+#status[hidden]{display:none}
+#status .who{font-weight:700}
+#status .who small{color:var(--mut);font-weight:500}
+.dots{display:flex;gap:6px;align-items:center}
+.dot{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mut);padding:3px 10px;border-radius:99px;background:#eef3f0;border:1px solid transparent}
+.dot b{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#cfd9d4;color:#fff;font-size:12px}
+.dot.on{background:var(--green-l);color:var(--green-d);border-color:var(--green);font-weight:700}
+.dot.on b{background:var(--green)}
+.dot.done b{background:var(--gold)}
+.score{font-weight:800;color:var(--green-d);background:var(--green-l);padding:3px 14px;border-radius:99px;border:1px solid var(--green)}
+.score span{color:var(--mut);font-weight:500}
+#muteBtn{border:1px solid var(--line);background:#fff;border-radius:99px;padding:3px 10px}
+main{max-width:1280px;margin:0 auto;padding:18px 14px 60px}
+.card{background:var(--card);border-radius:var(--r);box-shadow:0 6px 24px rgba(11,110,79,.08);border:1px solid var(--line);padding:20px}
+h2.t{margin:0 0 6px;font-size:22px;color:var(--green-d)}
+.sub{color:var(--mut);margin:0 0 14px}
+.screen[hidden]{display:none}
+/* login */
+.login{max-width:560px;margin:18px auto}
+.login label{display:block;font-weight:700;margin:14px 0 6px}
+.login input,.login select{width:100%;padding:12px 14px;border:2px solid var(--line);border-radius:12px;font:inherit;background:#fff}
+.login input:focus,.login select:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 3px rgba(11,110,79,.15)}
+.login .two{font-size:28px;letter-spacing:10px;text-align:center;font-weight:800;max-width:170px}
+.sugg{display:flex;flex-wrap:wrap;gap:8px;max-height:190px;overflow:auto;padding:4px 0}
+.sugg button{background:#fff;border:2px solid var(--line);border-radius:10px;padding:6px 12px;font-size:15px}
+.sugg button:hover,.sugg button.on{border-color:var(--green);background:var(--green-l);font-weight:700}
+.hint{font-size:13px;color:var(--mut);margin-top:4px}
+.err{color:var(--red);font-weight:700;margin-top:10px;min-height:24px}
+.btn{background:var(--green);color:#fff;border:0;border-radius:12px;padding:12px 24px;font-weight:800;font-size:16px;box-shadow:0 4px 0 var(--green-d);transition:.12s}
+.btn:hover{transform:translateY(-1px)}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--green-d)}
+.btn.red{background:var(--red);box-shadow:0 4px 0 #8c0b20}
+.btn.ghost{background:#fff;color:var(--green-d);border:2px solid var(--green);box-shadow:none}
+.btn[disabled]{opacity:.5;cursor:not-allowed;transform:none}
+.rules{background:var(--green-l);border-radius:12px;padding:12px 16px;margin-top:16px;font-size:14px}
+.rules ul{margin:6px 0 0;padding-inline-start:20px}
+/* task card */
+.task{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.task .info{flex:1 1 380px}
+.task .no{display:inline-block;background:var(--green);color:#fff;border-radius:99px;padding:1px 12px;font-weight:800;font-size:14px}
+.task .pts{display:inline-block;background:var(--gold);color:#4a3200;border-radius:99px;padding:1px 12px;font-weight:800;font-size:14px;margin-inline-start:6px}
+.task h3{margin:6px 0 2px;font-size:19px}
+.task p{margin:0;color:#334155}
+.bar{height:10px;background:#e3ebe7;border-radius:99px;overflow:hidden;min-width:180px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--green),var(--gold));width:0;transition:width .4s}
+/* bank */
+.bank{background:#fff;border:2px dashed #b8c9c1;border-radius:14px;padding:10px 12px;margin-bottom:14px}
+.bank h4{margin:0 0 8px;font-size:14px;color:var(--mut)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{direction:ltr;text-align:left;background:var(--ide);color:#d4d4d4;border:2px solid #444;border-radius:10px;padding:6px 12px;font-family:Consolas,"Courier New",monospace;font-size:14px;cursor:grab;transition:.12s;user-select:none}
+.chip:hover{border-color:var(--gold);transform:translateY(-2px)}
+.chip.sel{border-color:var(--gold);box-shadow:0 0 0 3px rgba(233,180,76,.45)}
+.chip.dragging{opacity:.4}
+/* ide + preview */
+.work{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px}
+@media(max-width:940px){.work{grid-template-columns:1fr}}
+.ide{direction:ltr;background:var(--ide);border-radius:12px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.25);color:#ccc;font-family:Consolas,"Courier New",monospace;display:flex;flex-direction:column;min-height:440px}
+.ide .tb{background:#3c3c3c;display:flex;align-items:center;gap:8px;padding:6px 10px;font:13px "Segoe UI",Tahoma,sans-serif;color:#ccc}
+.ide .tb .d{width:11px;height:11px;border-radius:50%;display:inline-block}
+.ide .tb .ttl{flex:1;text-align:center}
+.ide .menu{background:var(--ide2);padding:3px 10px;font:12px "Segoe UI",Tahoma,sans-serif;color:#aaa;display:flex;gap:14px;border-bottom:1px solid var(--ide-line)}
+.ide .body{display:flex;flex:1;min-height:0}
+.act{width:42px;background:#333;display:flex;flex-direction:column;align-items:center;gap:14px;padding-top:10px;font-size:18px;opacity:.9}
+.act span.on{border-left:2px solid #fff;padding-left:6px;margin-left:-8px}
+.expl{width:170px;background:var(--ide2);border-inline-end:1px solid var(--ide-line);padding:8px 0;font:13px "Segoe UI",Tahoma,sans-serif;flex:none}
+.expl h5{margin:0 0 6px;padding:0 10px;font-size:11px;letter-spacing:1px;color:#bbb;font-weight:600}
+.expl .fold{padding:2px 10px;color:#ddd;font-weight:600}
+.expl .file{padding:3px 10px 3px 26px;color:#ddd;display:block;width:100%;background:none;border:0;text-align:left}
+.expl .file.act2{background:#37373d}
+.expl .newslot{margin:6px 10px;padding:8px 6px;border:2px dashed #888;border-radius:6px;color:#aaa;background:none;width:calc(100% - 20px);font:12px "Segoe UI",Tahoma,sans-serif;text-align:center}
+.expl .newslot.over{border-color:var(--gold);color:var(--gold)}
+.edit{flex:1;min-width:0;display:flex;flex-direction:column}
+.tabs{background:var(--ide2);display:flex;min-height:32px;border-bottom:1px solid var(--ide-line)}
+.tab{padding:6px 14px;font:13px "Segoe UI",Tahoma,sans-serif;background:var(--ide);color:#fff;border-top:2px solid #0e8fd0}
+.code{flex:1;padding:8px 0;overflow:auto;font-size:14px;line-height:1.75}
+.ln{display:flex;min-height:24px;align-items:center}
+.ln .no{width:40px;flex:none;text-align:right;color:#858585;padding-right:12px;user-select:none}
+.ln .src{white-space:pre-wrap;flex:1;min-width:0;padding-right:10px}
+.tg{color:#569cd6}.at{color:#9cdcfe;font-style:normal}.st{color:#ce9178;font-style:normal}.tx{color:#e5e5e5;unicode-bidi:isolate;font-family:Tajawal,"Segoe UI",Tahoma,sans-serif;font-size:1.05em}
+.dt{color:#808080}
+.slot{display:inline-flex;align-items:center;gap:8px;min-width:240px;min-height:30px;border:2px dashed #7a7a7a;border-radius:6px;background:rgba(255,255,255,.04);color:#9a9a9a;padding:1px 10px;font:12.5px "Segoe UI",Tahoma,sans-serif;text-align:left;max-width:100%}
+.slot.over{border-color:var(--gold);background:rgba(233,180,76,.12);color:var(--gold)}
+.slot.shake{animation:shake .4s;border-color:#f14c4c}
+.slot.ok{border:2px solid #2ea043;background:rgba(46,160,67,.12);color:inherit;font:inherit;font-size:14px;animation:pop .35s}
+.slot.ok:after{content:"✔";color:#4ade80;font-size:12px;flex:none}
+.slot.ok .c{white-space:normal;overflow-wrap:anywhere;min-width:0}
+.welcome{padding:40px 24px;text-align:center;color:#8a8a8a;font:15px "Segoe UI",Tahoma,sans-serif}
+.welcome b{display:block;font-size:26px;color:#bbb;font-weight:300;margin-bottom:6px}
+@keyframes shake{20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+@keyframes pop{0%{transform:scale(.9)}60%{transform:scale(1.05)}100%{transform:scale(1)}}
+.status-bar{background:#007acc;color:#fff;font:12px "Segoe UI",Tahoma,sans-serif;padding:2px 10px;display:flex;justify-content:space-between}
+.browser{direction:ltr;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.18);border:1px solid #cbd5d0;display:flex;flex-direction:column;min-height:440px}
+.browser .bt{background:#e8edf0;padding:6px 10px;display:flex;gap:8px;align-items:center;font:13px "Segoe UI",Tahoma,sans-serif}
+.browser .bt .d{width:11px;height:11px;border-radius:50%;display:inline-block}
+.browser .url{flex:1;background:#fff;border-radius:99px;padding:3px 14px;color:#444;border:1px solid #cfd8dc;font-size:12.5px;direction:ltr}
+.browser iframe{flex:1;border:0;width:100%;min-height:380px;background:#fff}
+.live{font:11px "Segoe UI",sans-serif;color:#0b6e4f;background:#e3f4ec;border-radius:99px;padding:1px 8px;font-weight:700}
+.after{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:14px}
+.okmsg{font-weight:800;color:var(--green-d)}
+/* quiz */
+.qwrap{max-width:820px;margin:0 auto}
+.qhead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.badge{display:inline-block;border-radius:99px;padding:2px 14px;font-weight:800;font-size:14px}
+.lv1{background:#dcfce7;color:#166534}.lv2{background:#fef3c7;color:#92400e}.lv3{background:#fee2e2;color:#991b1b}.lv0{background:#e0f2fe;color:#075985}
+.qtext{font-size:20px;font-weight:700;margin:10px 0}
+pre.qcode{direction:ltr;text-align:left;background:var(--ide);color:#d4d4d4;border-radius:10px;padding:12px 16px;font:14px/1.7 Consolas,"Courier New",monospace;overflow:auto;margin:10px 0;white-space:pre-wrap}
+.opts{display:grid;gap:10px;margin:14px 0}
+.opt{text-align:start;background:#fff;border:2px solid var(--line);border-radius:12px;padding:12px 16px;font-size:16px;display:flex;gap:10px;align-items:center;transition:.12s}
+.opt:hover:not([disabled]){border-color:var(--green);background:var(--green-l)}
+.opt .k{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#eef3f0;font-weight:800;flex:none}
+.opt code,.opt .cd{direction:ltr;unicode-bidi:isolate;font-family:Consolas,"Courier New",monospace;background:#f1f5f9;border-radius:6px;padding:1px 8px;font-size:15px}
+.opt.right{border-color:#16a34a;background:#dcfce7}
+.opt.right .k{background:#16a34a;color:#fff}
+.opt.wrong{border-color:var(--red);background:var(--red-l);animation:shake .4s}
+.opt.wrong .k{background:var(--red);color:#fff}
+.opt[disabled]{cursor:default}
+.fb{border-radius:12px;padding:12px 16px;margin:10px 0;font-size:16px}
+.fb.good{background:#dcfce7;border:1px solid #16a34a}
+.fb.bad{background:var(--red-l);border:1px solid var(--red)}
+.inter{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(6,40,30,.7);display:grid;place-items:center;z-index:60;padding:16px}
+.inter[hidden]{display:none}
+.inter .card{max-width:480px;text-align:center;animation:pop .4s}
+.inter .big{font-size:56px;margin:0}
+/* result */
+.res{max-width:820px;margin:0 auto;text-align:center}
+.total{font-size:64px;font-weight:800;color:var(--green-d);line-height:1}
+.total small{font-size:24px;color:var(--mut);font-weight:500}
+.rows{display:grid;gap:10px;margin:18px 0;text-align:start}
+.rrow{background:#f8fbf9;border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.rrow .top{display:flex;justify-content:space-between;font-weight:700;margin-bottom:6px}
+.msg{background:var(--green-l);border-radius:14px;padding:14px;font-size:19px;font-weight:700;margin:12px 0}
+.sendmsg{min-height:26px;font-weight:700;margin-top:10px}
+.sendmsg.ok{color:var(--green-d)}.sendmsg.no{color:var(--red)}
+#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(30px);background:#111827;color:#fff;border-radius:12px;padding:10px 20px;z-index:80;opacity:0;pointer-events:none;transition:.25s;max-width:92vw;text-align:center;font-weight:500}
+#toast.show{opacity:1;transform:translateX(-50%)}
+#toast.bad{background:#991b1b}#toast.good{background:#166534}
+#fx{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:90}
+@media(max-width:520px){#status{padding:6px 8px;gap:6px}.dot{font-size:11px;padding:2px 6px;gap:3px;white-space:nowrap}.dot b{width:16px;height:16px;font-size:10px}.dots{gap:3px}.score{padding:2px 8px;font-size:13px}.qtext{font-size:18px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="brand">
+  <div class="l1">سلطنة عُمان</div>
+  <div class="l2">وزارة التعليم</div>
+  <div class="l3">مدرسة خولة بنت حكيم للبنات (9-12)</div>
+</header>
+
+<div id="status" hidden>
+  <div class="who" id="who"></div>
+  <div class="dots">
+    <div class="dot" id="d1"><b>1</b>النشاط العملي</div>
+    <div class="dot" id="d2"><b>2</b>الاختبار القصير</div>
+    <div class="dot" id="d3"><b>3</b>النشاط الإثرائي</div>
+  </div>
+  <div style="display:flex;gap:8px;align-items:center">
+    <button id="muteBtn" title="تشغيل/إيقاف الصوت">🔊</button>
+    <div class="score">الدرجة: <bdi dir="ltr"><span id="scoreNow" style="color:inherit;font-weight:800">0</span> <span>/ 40</span></bdi></div>
+  </div>
+</div>
+
+<main>
+  <!-- ========== الدخول ========== -->
+  <section id="login" class="screen">
+    <div class="card login">
+      <h2 class="t">مرحبًا بكِ في مختبر تصميم مواقع الويب 👩‍💻</h2>
+      <p class="sub">الصف العاشر · مادة تقنية المعلومات · وحدة تصميم مواقع الويب (الدروس 1–3)</p>
+      <label for="cls">١) اختاري صفك وشعبتك</label>
+      <select id="cls"><option value="">— اختاري الصف —</option></select>
+      <label for="two">٢) اكتبي أول حرفين من اسمك</label>
+      <input id="two" class="two" maxlength="2" autocomplete="off" disabled>
+      <div class="hint">ستظهر لكِ أسماء صفك المطابقة.</div>
+      <label>٣) اختاري اسمك من القائمة</label>
+      <div id="sugg" class="sugg"><span class="hint">اختاري الصف ثم اكتبي الحرفين…</span></div>
+      <label for="full">أو اكتبي اسمك بنفسك إن لم تجديه</label>
+      <input id="full" autocomplete="off" placeholder="اسمك (اختياري)">
+      <div class="err" id="loginErr"></div>
+      <button class="btn" id="startBtn" style="width:100%;margin-top:6px">ابدئي الرحلة 🚀</button>
+      <div class="rules">
+        <b>كيف يعمل التطبيق؟</b>
+        <ul>
+          <li>ثلاث مراحل من <b>40 درجة</b>: نشاط عملي (20) · اختبار قصير (10) · نشاط إثرائي (10).</li>
+          <li>في النشاط العملي تسحبين الأكواد الصحيحة إلى مكانها (أو تنقرين الكود ثم المكان).</li>
+          <li>لكل طالبة <b>محاولتان فقط</b> لإتمام المراحل الثلاث، ويُغلق التسليم بعد إرسال النتيجة.</li>
+          <li>كل محاولة خاطئة تخصم نصف درجة من الخطوة، ولن تقل الخطوة عن نصف درجتها إن أكملتِها.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== المرحلة 1 ========== -->
+  <section id="s1" class="screen" hidden>
+    <div class="card task">
+      <div class="info">
+        <span class="no" id="stepNo"></span><span class="pts" id="stepPts"></span>
+        <h3 id="stepTitle"></h3>
+        <p id="stepTask"></p>
+      </div>
+      <div style="min-width:200px"><div class="bar"><i id="s1bar"></i></div><div class="hint" id="s1barTxt" style="text-align:center"></div></div>
+    </div>
+    <div class="bank">
+      <h4>🧰 صندوق الأكواد — اسحبي الكود الصحيح إلى مكانه المنقّط (أو انقري الكود ثم المكان)</h4>
+      <div class="chips" id="chips"></div>
+    </div>
+    <div class="work">
+      <div class="ide" id="ide">
+        <div class="tb"><span class="d" style="background:#ff5f56"></span><span class="d" style="background:#ffbd2e"></span><span class="d" style="background:#27c93f"></span><span class="ttl" id="ideTitle">Visual Studio Code</span></div>
+        <div class="menu"><span>File</span><span>Edit</span><span>Selection</span><span>View</span><span>Go</span><span>Run</span><span>Help</span></div>
+        <div class="body">
+          <div class="act"><span class="on">📄</span><span>🔍</span><span>🌿</span><span>▶️</span><span>🧩</span></div>
+          <div class="expl" id="expl"></div>
+          <div class="edit">
+            <div class="tabs" id="tabs"></div>
+            <div class="code" id="code"></div>
+          </div>
+        </div>
+        <div class="status-bar"><span>⚡ Go Live</span><span id="sbLang">Plain Text</span></div>
+      </div>
+      <div class="browser">
+        <div class="bt"><span class="d" style="background:#ff5f56"></span><span class="d" style="background:#ffbd2e"></span><span class="d" style="background:#27c93f"></span>
+          <span class="url" id="url">127.0.0.1:5500</span><span class="live">● معاينة مباشرة</span></div>
+        <iframe id="prev" title="معاينة الصفحة" sandbox></iframe>
+      </div>
+    </div>
+    <div class="after">
+      <div class="okmsg" id="stepMsg"></div>
+      <button class="btn" id="nextStep" hidden>الخطوة التالية ◀</button>
+    </div>
+  </section>
+
+  <!-- ========== المرحلتان 2 و 3 ========== -->
+  <section id="s2" class="screen" hidden><div class="qwrap card" id="q2"></div></section>
+  <section id="s3" class="screen" hidden><div class="qwrap card" id="q3"></div></section>
+
+  <!-- ========== النتيجة ========== -->
+  <section id="result" class="screen" hidden>
+    <div class="card res">
+      <h2 class="t" id="rTitle"></h2>
+      <div class="total" id="rTotal"></div>
+      <div class="msg" id="rMsg"></div>
+      <div class="rows" id="rRows"></div>
+      <button class="btn red" id="sendBtn">📤 إرسال النتيجة للمعلمة</button>
+      <button class="btn ghost" id="copyBtn" style="margin-inline-start:8px">📋 نسخ النتيجة</button>
+      <div class="sendmsg" id="sendMsg"></div>
+    </div>
+  </section>
+</main>
+
+<div class="inter" id="inter" hidden><div class="card"><p class="big" id="iEmoji">🎉</p><h2 class="t" id="iTitle"></h2><p id="iText" class="sub"></p><button class="btn" id="iBtn">متابعة</button></div></div>
+<div id="toast"></div>
+<canvas id="fx"></canvas>
+
+<script>
+"use strict";
+/* ============================================================
+   ⚙️ إعداد الربط مع Google Sheets
+   ضعي رابط تطبيق الويب (Web App URL) الناتج عن Google Apps Script
+   بين علامتي التنصيص بالأسفل (ينتهي الرابط بـ /exec)
+   ============================================================ */
+const SCRIPT_URL = "";
+
+const CLASSES = ["عاشر/1","عاشر/2","عاشر/3","عاشر/4","عاشر/5","عاشر/6"];
+const NAMES = {"عاشر/1": ["أبرار بنت فائز بن رهام راضي الجبلي", "آلاء بنت محمد بن عبدالله سعيد هباش الكثيري", "أميره بنت خالد بن سعيد احمد قطن", "اسماء بنت عمر بن احمد سليمان باعمر", "اميره محمد عيسى جامع", "بيان بنت علي بن بخيت سالم ذيشليل الكثيرية", "حسينه بنت يعرب بن راشد سالم المعمرية", "حلا بنت ابوبكر بن سالم عبدالقادر آل ابراهيم", "خيار بنت انور بن احمد مسلم الرواس", "رئال بنت يوسف بن شاكر وحيدبخش", "رتال بنت يوسف بن شاكر وحيدبخش", "رهف سالم حسن محمد حسين", "شموخ بنت عبدالله بن محمد البحر الرواس", "طفول بنت محمد بن احمد مسعود الكثيري", "فاطمة بنت عماد بن عبدالرحمن عوض العجيلي", "فاطمه بنت أحمد بن سالم سعيد اليافعي", "فاطمه بنت أحمد بن سالم محمد العمري", "فاطمه بنت سالم بن محمد احمد الكثيرية", "فاطمه بنت نادر بن مسلم احمد الكثيرية", "فاطمه بنت ناصر بن سعيد نصيب بيت نصيب", "لمار بنت سعيد بن سالم نصيب فاضل", "لمى احمد عبدالفتاح حسين", "ملاذ بنت مالك بن سعيد محمد المشيخية", "ملاذ سلمان عبدالله احمد", "ملاك بنت عبدالسلام بن عمر علي الكثيرية", "ملاك بنت أحمد بن عامر مسعود الكثيري", "نائله بنت عمرو بن احمد سيف الغافرية", "نمارق بنت شماس بن حميد خميس بيت حبراص", "نور بنت ازاد بن علي سعيد الكثيري", "نور بنت عبدالحكيم بن سعيد عبود العجيلي", "نوف بنت خالد بن مسعود أحمد البرعمية", "نوف بنت عبدالله بن أحمد سعيد جداد", "يقين خالد علوي", "يمنى بنت حسن بن احمد حسن بيت سعيد"], "عاشر/2": ["أمنه بنت سعيد بن بخيت مستهيل بيت مبارك", "أميره بنت مدين بن علي سعيد غواص", "الزهراء بنت عبدالله بن محمد علي باعوين", "بسمه بنت سالم بن عمر ماجد المرهون", "بيان بنت أحمد بن سعيد أحمد حاردان", "بيان بنت عمر بن محمد عمر اغريب الشحري", "جنه بنت ثاير بن محمد سالم رعفيت", "خديجه بنت علي بن سالم عوض علي مقدم", "درر موسى هبيلا أبو حمره", "رهف بنت أحمد بن محمد سعيد باقوير", "ريتال بنت نايف بن عبدالعزيز عمر الرواس", "ريم بنت أمين بن عمر محفوظ باكثير الكندي", "ريم بنت احمد بن سهيل اجهام البرعمية", "ريم بنت ياسر بن محمد مسعود رياس الكثيري", "ساره نادر محمد", "شريفه بنت محمد بن أحمد عبدالله الجحفلي", "طفول بنت احمد بن سالم مسلم فاضل", "طفول بنت خالد بن بخيت سالم علش الكثيري", "عدله بنت أحمد بن سالم سعيد رياس الكثيري", "فاطمة الزهراء سالم الانور", "فاطمة بنت أحمد بن محمد مسلم الكثيرية", "فاطمه بنت أحمد بن علي سالم هبيس", "فاطمه بنت أحمد بن محمد سالم رعفيت", "فاطمه بنت عمر بن محسن علي سلمان النهدي", "لمى بنت أمين بن سالم سليم رطنة", "متاب مامون عبدالمجيد", "منى بنت سالم بن سعيد سالم علش الكثيري", "منى بنت سياف بن سالم علي بالحاف", "هدى بنت علي بن سالم صمديد الكثيري", "هند انس محمد حاج المهدى", "يارا عمرو حمدى"], "عاشر/3": ["إسراء جامع اسماعيل", "أمل بنت محمد بن أحمد سالم الكثيرية", "المو محمد حجي", "جنة بنت خالد بن محمد سعيد المشيخية", "حنان بنت محمد بن مسلم تبوك", "رتيل بنت ثابت بن عوض عبدالرب اليافعية", "رغد بنت احمد بن سعيد احمد الرواس", "رفاء بنت سعيد بن عبدالله سعيد الرواس", "رنيم اسامه العبيد محمد", "رهف بنت حامد بن محاد علي فاضل", "ريان بنت مسعود بن محمد مسلم رياس الكثيري", "ساره عمار عبدالكريم الشيخ محمد", "ساره بنت علي بن محمد عوض العجيلية", "ساندي عادل فوزي", "سعيده بنت علي بن احمد سعيد الكثيري", "شيماء عبدالغني علي الحبابي", "طفول بنت علي بن مصبح سعيد آل عبدالسلام", "فاطمه بنت علي بن سعيد أحمد حاردان", "قمر ابوبكر عقيل محسن", "ليان بنت محمد بن سالم عبدالله الرواس", "ليلى بنت يعرب بن سلطان سيف الغافرية", "منى بنت سالم بن أحمد سعد شدر الكثيري", "منى بنت علي بن أحمد علي بيت سعيد", "منى بنت علي بن مصبح سعيد آل عبدالسلام", "ميس بنت عمر بن سعيد احمد الرواس", "نعمة مصطفى صبر العمودي", "نور بنت سعيد بن احمد فارح رير عمر", "نور بنت سعيد بن محمد سالم الكثيرية", "نور بنت علوي بن أحمد علوي آل إبراهيم", "نور بنت عمر بن أحمد عمر باعبود", "نوره بنت صلاح بن احمد محمد بازنبور", "نوف بنت سالم بن عبدالله سالم المرهون", "هاجر بنت زياد بن أحمد علي بيت سعيد", "هيا بنت خالد بن عبدالله سهيل قطميم المرهون"], "عاشر/4": ["أمل بنت علي بن سهيل سالم العامرية", "استبرق خالد محمود عبده", "الريم بنت سالم بن عوض علي سلمان النهدي", "اليازيه فاتك عبدالرحمن السقاف", "بيان بنت علي بن محاد علي فاضل", "تالية اسامة عباس", "تقاء بسام بلطي", "حبيبه علاءالدين محمود المصري", "حلا بنت عبدالله بن محمد جمعان الفقيه العجيلي", "رنيم صايل محمد السعيدين", "رهف بنت احمد بن مسلم احمد ذي شليل الكثيري", "سلطانه بنت علي بن سعيد بيت علي سليمان", "سلطانه بنت محمد بن سالم بخيت خوار", "شموخ بنت عامر بن أحمد محاد العمري", "شهد عبدالسلام ايوب ابداح", "شيم بنت فيصل بن علي سلمان النهدي", "عزه وائل عبدالله حمد", "فاطمة جامع عيسى", "لمار بنت أبوبكر بن عبدالقادر الحميري", "ليان بنت امين بن احمد مسلم الرواس", "لينه احمد ادم يحي", "ملاك بنت سويبج بن حميد العثيثه الجنيبية", "منار بنت مسعود بن سالم محسن الكثيرية", "منى بنت حامد بن أحمد سهيل الكثيرية", "منى بنت سعيد بن احمد مسلم تبوك", "منى بنت عبدالوهاب بن سهيل أحمد هبيس", "نور بنت محمد بن سهيل سالم الكثيري", "نوف بنت سعيد بن مسلم سعيد غواص", "هدى بنت بخيت بن سهيل سالم البرعمي", "هيا بنت عبدالمنعم بن تمان سالم البرعمية", "وسن بنت زكي بن صالح حرب بيت فضة", "ابها علي سهيل المهري"], "عاشر/5": ["أمل بنت سالم بن أحمد سالم بيت سعيد", "اميره بنت مبروك بن سعيد ناصر بيت براكه", "حماس خالد محمد عبد النبى محمد", "حياه بنت محمد بن سعيد احمد البرعمية", "رتيل بنت أحمد بن سيف أحمد الغريبية", "رحمه بنت حافظ بن عبدالله عوض البصراوية", "رفيده بنت المنذر بن احمد سالم المرهون", "رواء علاء الدين حسن محي الدين", "ريتاج بنت عصام بن فرج رجب بيت دهيش", "ريما بنت مسلم بن سعيد سهيل بيت سعيد", "ساجده بنت احمد بن سالم عامر بيت سعيد", "شروق محمد عبده دحروج", "شموخ بنت أحمد بن سعيد سعد غفل الشحري", "شهد بنت مسلم بن سالم مسلم بيت سعيد", "طفل بنت حمزه بن بخيت حم مسن", "عروبه بنت محمد بن علي سعيد البرعمي", "علياء بنت أحمد بن محمد سعيد بيت علي سليمان", "فاطمه بنت سالم بن محاد مستهيل بيت سعيد", "فاطمه بنت سعيد بن سالم خميس بيت عوض", "لام سين بنت معمر بن سالم سعيد فاضل", "لخيار بنت محمد بن سعيد حسن بيت سعيد", "لميس احمد لطفي الزين", "مرام محمد صالح حاتم", "مريم بنت أحمد بن برهان شعبان الراسبية", "مريم بنت سالم بن محاد سالم جشعول قطن", "مشهوره بنت بخيت بن سهيل سالم المشيخي", "مضاوي بنت أحمد بن عمر أحمد المرهون", "منار بنت سالم بن أحمد سعيد الكثيرية", "منال بنت معمر بن سالم سعيد فاضل", "منى بنت سالم بن خميس فارح سلومي", "مها بنت علي بن حامد محمد بيت سعيد", "مها بنت علي بن سعيد بخيت البرعمية", "نور بنت سعيد بن حفيظ جمعان الشاجع"], "عاشر/6": ["أسماء بنت أحمد بن أجهام علي فاضل", "أمنيات بنت محمد بن سيف سالم المعمرية", "الشيماء بنت بريك بن غانم سالم الرواس", "الماسه بنت ياسر بن حامد عامر فاضل", "الين بنت محمد بن بخيت نصيب الشحري", "تيما بنت محمد بن حسن سعيد تبوك", "جنى هاني سمير", "رافه الصادق محمدعلى حسب الرسول", "ربى بنت زكي بن عبداللطيف القديم بيت امبرك", "رحمه بنت سالم بن أحمد مسلم ماجونح زعبنوت", "سلامه بنت عبدالعزيز بن مسلم علي علش الكثيري", "عهود بنت ياسر مائز", "غزلان بنت ياسر بن احمد حسن بيت سعيد", "غلا بنت علي بن بخيت علي بيت سعيد", "فاتن احمد رجب محمد محمد المغربل", "فاطمه بنت حامد بن حفيظ أحمد الذئب باعمر", "فاطمه بنت عادل بن حسين عبداللاه العنسي اليافعي", "فاطمه بنت عدنان بن مسلم احمد الكثيرية", "لمى سعيد عبدالرحمن طاهر", "لميا بنت أحمد بن حامد عامر فاضل", "ليلو بنت هاشم بن علوي طاهر عيديد", "مريم بنت عماد بن يوسف حسن بيت دشيشة", "منى بنت أحمد بن سعيد مسعود بيت سعيد", "منى بنت مسلم بن علي سعيد بيت سعيد", "مهابه بنت أحـمد بن زيدي محروس بيت سعيد", "مهى بنت أحمد بن محاد محمد بيت سعيد", "نبال وليد محو", "نور بنت غازي بن صالح حسن العلوي اليافعي", "نور ناصر علي عوض احمد", "هاجر بنت أحمد بن علوي عقيل باعمر", "وجدان بنت محمد بن سعيد فرج اغريب الشحري", "مريم محمد أحمد البنداري النادي", "شذى زكريا"]};
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+const norm = s => s.replace(/[آأإ]/g,"ا").replace(/ى/g,"ي").replace(/\s+/g," ").trim();
+const fmt = n => Number.isInteger(n) ? String(n) : n.toFixed(1);
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const uid = () => (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : "id-"+Date.now()+"-"+Math.random().toString(16).slice(2);
+
+/* ---------- حالة الطالبة ---------- */
+const S = { id: uid(), two:"", full:"", cls:"", stage:0, cur:0, s1:[], quiz:[], enr:[], st:[] };
+const sum = a => a.reduce((x,y)=>x+y,0);
+const sc = () => ({ practical: sum(S.s1), quiz: sum(S.quiz), enr: sum(S.enr) });
+const total = () => { const s=sc(); return s.practical+s.quiz+s.enr; };
+
+/* ---------- الصوت والتأثيرات ---------- */
+let AC=null, soundOn=true;
+function tone(f,d,t="sine",v=.12,delay=0){
+  if(!soundOn) return;
+  try{
+    AC = AC || new (window.AudioContext||window.webkitAudioContext)();
+    const o=AC.createOscillator(), g=AC.createGain(), t0=AC.currentTime+delay;
+    o.type=t;o.frequency.value=f;g.gain.setValueAtTime(v,t0);g.gain.exponentialRampToValueAtTime(.0001,t0+d);
+    o.connect(g);g.connect(AC.destination);o.start(t0);o.stop(t0+d);
+  }catch(e){}
+}
+const sfx = {
+  ok(){tone(660,.12);tone(880,.18,"sine",.12,.1)},
+  bad(){tone(200,.25,"sawtooth",.08)},
+  win(){[523,659,784,1047].forEach((f,i)=>tone(f,.25,"triangle",.14,i*.12))},
+  click(){tone(500,.05,"square",.04)}
+};
+$("#muteBtn").onclick=()=>{soundOn=!soundOn;$("#muteBtn").textContent=soundOn?"🔊":"🔇"};
+
+const cv=$("#fx"), cx=cv.getContext("2d"); let parts=[];
+function sizeCv(){cv.width=innerWidth;cv.height=innerHeight} sizeCv(); addEventListener("resize",sizeCv);
+function confetti(x=innerWidth/2,y=innerHeight/3,n=90){
+  const cols=["#0b6e4f","#c8102e","#e9b44c","#ffffff","#22c55e"];
+  for(let i=0;i<n;i++)parts.push({x,y,vx:(Math.random()-.5)*12,vy:Math.random()*-12-3,g:.35,s:5+Math.random()*6,c:cols[i%cols.length],r:Math.random()*6,l:90+Math.random()*40});
+  if(parts.length===n) loopFx();
+}
+function loopFx(){
+  cx.clearRect(0,0,cv.width,cv.height);
+  parts.forEach(p=>{p.vy+=p.g;p.x+=p.vx;p.y+=p.vy;p.r+=.2;p.l--;cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.fillStyle=p.c;cx.fillRect(-p.s/2,-p.s/2,p.s,p.s*.6);cx.restore()});
+  parts=parts.filter(p=>p.l>0&&p.y<cv.height+20);
+  if(parts.length) requestAnimationFrame(loopFx); else cx.clearRect(0,0,cv.width,cv.height);
+}
+let toastT;
+function toast(msg,kind=""){const t=$("#toast");t.textContent=msg;t.className="show "+kind;clearTimeout(toastT);toastT=setTimeout(()=>t.className="",3600)}
+
+/* ---------- التنقل بين الشاشات ---------- */
+function show(id){
+  ["login","s1","s2","s3","result"].forEach(x=>$("#"+x).hidden = (x!==id));
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+function updateStatus(){
+  $("#who").innerHTML = `الطالبة: <b>${esc(S.full||S.two)}</b> <small>· ${esc(S.cls)}</small>`;
+  $("#scoreNow").textContent = fmt(total());
+  [1,2,3].forEach(i=>{const d=$("#d"+i);d.className="dot"+(S.stage===i?" on":"")+(S.stage>i?" done":"")});
+}
+function interlude(emoji,title,text,btn,cb){
+  $("#iEmoji").textContent=emoji;$("#iTitle").textContent=title;$("#iText").innerHTML=text;$("#iBtn").textContent=btn;
+  $("#inter").hidden=false;sfx.win();confetti();
+  $("#iBtn").onclick=()=>{$("#inter").hidden=true;cb()};
+}
+
+/* ---------- شاشة الدخول ---------- */
+CLASSES.forEach(c=>{const o=document.createElement("option");o.value=c;o.textContent=c;$("#cls").appendChild(o)});
+function suggest(){
+  const cls=$("#cls").value, p=norm($("#two").value), box=$("#sugg");
+  $("#two").disabled=!cls;
+  if(!cls){box.innerHTML='<span class="hint">اختاري الصف أولًا.</span>';return}
+  if(p.length<2){box.innerHTML='<span class="hint">اكتبي أول حرفين من اسمك…</span>';return}
+  const m=(NAMES[cls]||[]).filter(n=>norm(n).startsWith(p));
+  box.innerHTML=m.length?"":'<span class="hint">لا يوجد اسم مطابق في هذا الصف، يمكنك كتابة اسمك في الحقل أدناه.</span>';
+  m.forEach(n=>{const b=document.createElement("button");b.type="button";b.textContent=n;
+    b.onclick=()=>{$("#full").value=n;box.querySelectorAll("button").forEach(x=>x.classList.remove("on"));b.classList.add("on");sfx.click()};box.appendChild(b)});
+}
+$("#cls").addEventListener("change",()=>{$("#full").value="";suggest();if($("#cls").value)$("#two").focus()});
+$("#two").addEventListener("input",()=>{$("#full").value="";suggest()});
+const MAX_ATTEMPTS = 2;
+const keyOf = (cls,two,full) => norm(cls+"|"+(full||two));
+function lget(k){try{return JSON.parse(localStorage.getItem("it10_"+k))||{attempts:0,submitted:false}}catch(e){return {attempts:0,submitted:false}}}
+function lset(k,v){try{localStorage.setItem("it10_"+k,JSON.stringify(v))}catch(e){}}
+function withTimeout(p,ms){return new Promise(function(res,rej){var t=setTimeout(function(){rej(new Error("timeout"))},ms);p.then(function(v){clearTimeout(t);res(v)},function(e){clearTimeout(t);rej(e)})})}
+async function serverStatus(k){
+  const r=await withTimeout(fetch(SCRIPT_URL+"?action=status&key="+encodeURIComponent(k)),12000);
+  return await r.json();
+}
+$("#startBtn").onclick=async()=>{
+  const two=$("#two").value.trim(), full=$("#full").value.trim(), cls=$("#cls").value, err=$("#loginErr"), btn=$("#startBtn");
+  if(!cls){err.textContent="اختاري صفك وشعبتك أولًا.";return}
+  if(!/^[ء-ي]{2}$/.test(two)){err.textContent="اكتبي أول حرفين من اسمك بالأحرف العربية.";return}
+  if(full && !norm(full).startsWith(norm(two))){err.textContent="الاسم الذي كتبتِه لا يبدأ بالحرفين المدخلين.";return}
+  err.textContent="";
+  const k=keyOf(cls,two,full), loc=lget(k);
+  let attempts=loc.attempts, submitted=loc.submitted;
+  btn.disabled=true; btn.textContent="جارٍ التحقق من محاولاتك…";
+  try{
+    if(SCRIPT_URL){
+      const st=await serverStatus(k);
+      attempts=Math.max(attempts,+st.attempts||0); submitted=submitted||!!st.submitted;
+    }
+  }catch(e){
+    btn.disabled=false; btn.textContent="ابدئي الرحلة 🚀";
+    err.textContent="تعذّر التحقق من محاولاتك. تأكدي من اتصال الإنترنت ثم حاولي مرة أخرى.";return;
+  }
+  btn.disabled=false; btn.textContent="ابدئي الرحلة 🚀";
+  if(submitted){err.textContent="✔ سبق أن سلّمتِ نتيجتك للمعلمة، ولا يمكن التسليم مرة أخرى.";return}
+  if(attempts>=MAX_ATTEMPTS){err.textContent="انتهت محاولاتك (محاولتان فقط). تواصلي مع معلمتك إن احتجتِ إلى فتح محاولة جديدة.";return}
+  // تسجيل المحاولة
+  attempts++; lset(k,{attempts:attempts,submitted:false});
+  if(SCRIPT_URL){ try{ fetch(SCRIPT_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"start",key:k,cls:cls,name:full||two,id:uid()})}); }catch(e){} }
+  Object.assign(S,{two:two,full:full,cls:cls,key:k,attempt:attempts,stage:1,cur:0});
+  $("#status").hidden=false;updateStatus();sfx.ok();
+  toast("هذه محاولتك رقم "+attempts+" من "+MAX_ATTEMPTS+(attempts===MAX_ATTEMPTS?" (الأخيرة) — لا تغلقي الصفحة قبل إرسال النتيجة":""));
+  initS1();show("s1");
+};
+window.addEventListener("beforeunload",function(e){ if(S.stage>=1 && !S.sent){e.preventDefault();e.returnValue="";return ""} });
+
+/* ============================================================
+   المرحلة 1: محاكي VS Code
+   ============================================================ */
+const T = (id,code,why)=>({id,code,why});
+const ST = [
+ { pts:2, title:"إنشاء الصفحة", where:"explorer",
+   task:"أنشئي ملفًا جديدًا باسم Oman.html: اسحبي الاسم الصحيح إلى خانة «ملف جديد» في المستكشف.",
+   slots:[{acc:["a1"],hint:"اسم الملف الجديد"}],
+   chips:[T("a1","Oman.html"),T("a2","Oman.txt","الامتداد txt ملف نصي عادي، صفحات الويب تُحفظ بالامتداد html."),T("a3","Oman","الملف بلا امتداد لن يفتحه المتصفح كصفحة ويب."),T("a4","Oman.docx","docx هو امتداد ملفات Word وليس صفحات الويب."),T("a5","Oman.html.txt","الامتداد الأخير txt يجعله ملفًا نصيًا، يجب أن ينتهي الاسم بـ html.")] },
+ { pts:2, title:"الوسوم الأساسية", skeleton:true,
+   task:"ابني الهيكل الأساسي للصفحة: ضعي وسوم <html> و <head> و <body> في أماكنها الصحيحة.",
+   slots:[{acc:["b1"],ind:0,hint:"وسم فتح الصفحة"},{acc:["b2"],ind:1,hint:"قسم رأس الصفحة"},{acc:["b3"],ind:1,hint:"وسم فتح قسم المحتوى"},{acc:["b4"],ind:1,hint:"وسم إغلاق قسم المحتوى"},{acc:["b5"],ind:0,hint:"وسم إغلاق الصفحة"}],
+   chips:[T("b1","<html>"),T("b2","<head></head>"),T("b3","<body>"),T("b4","</body>"),T("b5","</html>"),T("b6","<header></header>","<header> وسم مختلف عن <head>."),T("b7","<title></title>","<title> يوضع داخل <head> ولا يغني عن الوسوم الأساسية.")] },
+ { pts:3, title:"العنوان الرئيسي", task:"داخل قسم <body> أدرجي عنوانًا رئيسيًا بالنص: محافظة ظفار.",
+   slots:[{acc:["c1"],ind:2,hint:"العنوان الرئيسي"}],
+   chips:[T("c1","<h1>محافظة ظفار</h1>"),T("c2","<h2>محافظة ظفار</h2>","<h2> عنوان فرعي، والمطلوب عنوان رئيسي <h1>."),T("c3","<p>محافظة ظفار</p>","<p> وسم فقرة وليس عنوانًا."),T("c4","<h1>محافظة مسقط</h1>","نص العنوان غير صحيح، المطلوب: محافظة ظفار."),T("c5","<title>محافظة ظفار</title>","<title> يظهر في شريط المتصفح ولا يظهر داخل الصفحة.")] },
+ { pts:3, title:"الخط الفاصل", task:"أضيفي خطًا فاصلًا <hr> حجمه 4 ولونه أزرق.",
+   slots:[{acc:["d1"],ind:2,hint:"الخط الفاصل"}],
+   chips:[T("d1",'<hr size="4" color="blue">'),T("d2",'<hr size="blue" color="4">',"القيم في غير مكانها: size للحجم (رقم) و color للون."),T("d3",'<br size="4" color="blue">',"<br> لسطر جديد وليس لخط فاصل."),T("d4",'<hr size="4" color="red">',"اللون المطلوب أزرق وليس أحمر."),T("d5",'<line size="4" color="blue">',"لا يوجد وسم اسمه <line> في HTML.")] },
+ { pts:2, title:"العنوان الفرعي", task:"أضيفي عنوانًا فرعيًا بالنص: «تتكون محافظة ظفار من 10 ولايات منها:».",
+   slots:[{acc:["e1"],ind:2,hint:"العنوان الفرعي"}],
+   chips:[T("e1","<h2>تتكون محافظة ظفار من 10 ولايات منها:</h2>"),T("e2","<h1>تتكون محافظة ظفار من 10 ولايات منها:</h1>","هذا عنوان رئيسي، والمطلوب عنوان فرعي <h2>."),T("e3","<p>تتكون محافظة ظفار من 10 ولايات منها:</p>","وسم الفقرة ليس عنوانًا فرعيًا."),T("e4","<h2>تتكون محافظة ظفار من 8 ولايات منها:</h2>","عدد الولايات في النص غير صحيح، المطلوب 10.")] },
+ { pts:4, title:"القائمة غير المرتبة", task:"أنشئي قائمة غير مرتبة <ul> تضم الولايات: صلالة، طاقة، مرباط، رخيوت، ثمريت.",
+   slots:[{acc:["f1"],ind:2,hint:"فتح القائمة غير المرتبة"},
+          ...[0,1,2,3,4].map(()=>({acc:["g1","g2","g3","g4","g5"],ind:3,hint:"عنصر من عناصر القائمة"})),
+          {acc:["f2"],ind:2,hint:"إغلاق القائمة غير المرتبة"}],
+   chips:[T("f1","<ul>"),T("f2","</ul>"),T("g1","<li>صلالة</li>"),T("g2","<li>طاقة</li>"),T("g3","<li>مرباط</li>"),T("g4","<li>رخيوت</li>"),T("g5","<li>ثمريت</li>"),
+          T("f3","<ol>","<ol> قائمة مرتبة بأرقام، والمطلوب غير مرتبة <ul>."),T("f4","</ol>","</ol> إغلاق قائمة مرتبة."),T("h1","<li>مسقط</li>","مسقط ليست ضمن الولايات المطلوبة."),T("h2","<li>نزوى</li>","نزوى ليست ضمن الولايات المطلوبة.")] },
+ { pts:4, title:"الجدول", task:"أنشئي جدولًا بعمودين: «المعلم السياحي» و«الولاية»، وفيه الصفان: (وادي دربات | طاقة) و(حصن مرباط | مرباط).",
+   slots:[{acc:["i1"],ind:2,hint:"فتح الجدول"},{acc:["i3"],ind:3,hint:"صف العناوين"},{acc:["i4","i5"],ind:3,hint:"صف بيانات"},{acc:["i4","i5"],ind:3,hint:"صف بيانات"},{acc:["i2"],ind:2,hint:"إغلاق الجدول"}],
+   chips:[T("i1",'<table border="1">'),T("i2","</table>"),T("i3","<tr><th>المعلم السياحي</th><th>الولاية</th></tr>"),T("i4","<tr><td>وادي دربات</td><td>طاقة</td></tr>"),T("i5","<tr><td>حصن مرباط</td><td>مرباط</td></tr>"),
+          T("i6","<tr><th>الولاية</th><th>المعلم السياحي</th></tr>","ترتيب العمودين معكوس: المطلوب «المعلم السياحي» أولًا ثم «الولاية»."),T("i7","<tr><td>وادي دربات</td><td>مرباط</td></tr>","وادي دربات في ولاية طاقة وليس مرباط."),T("i8","<ul>","<ul> وسم قائمة وليس جدولًا.")] }
+];
+const CHIP = {}; ST.forEach((s,i)=>s.chips.forEach(c=>CHIP[c.id]={...c,step:i}));
+let selChip=null, bankOrder=[];
+
+function hl(code){
+  return code.split(/(<[^>]+>)/).map(t=>{
+    if(!t) return "";
+    if(t[0]==="<"){
+      const m=t.match(/^<(\/?)([\w!]+)([^>]*)>$/); if(!m) return esc(t);
+      let a=""; m[3].replace(/\s+([\w-]+)(?:="([^"]*)")?/g,(_,n,v)=>{a+=` <i class="at">${esc(n)}</i>`+(v!==undefined?`=<i class="st">"${esc(v)}"</i>`:"");});
+      return `<span class="tg">&lt;${m[1]}${esc(m[2])}</span>${a}<span class="tg">&gt;</span>`;
+    }
+    return `<bdi class="tx" dir="rtl">${esc(t)}</bdi>`;
+  }).join("");
+}
+
+function initS1(){
+  S.st = ST.map(s=>({placed:s.slots.map(()=>null),wrong:0,done:false}));
+  S.s1 = ST.map(()=>0);
+  S.cur = 0; loadStep();
+}
+function loadStep(){
+  const st=ST[S.cur]; selChip=null;
+  $("#stepNo").textContent=`المهمة ${S.cur+1} من ${ST.length}`;
+  $("#stepPts").textContent=`${st.pts} ${st.pts<=2?"درجتان":"درجات"}`;
+  $("#stepTitle").textContent=st.title; $("#stepTask").textContent=st.task;
+  $("#s1bar").style.width=(S.cur/ST.length*100)+"%"; $("#s1barTxt").textContent=`${S.cur} من ${ST.length} خطوات مكتملة`;
+  $("#stepMsg").textContent=""; $("#nextStep").hidden=true;
+  bankOrder=shuffle(st.chips.map(c=>c.id));
+  renderBank(); renderIde(); renderPreview();
+}
+function renderBank(){
+  const state=S.st[S.cur], box=$("#chips"); box.innerHTML="";
+  bankOrder.filter(id=>!state.placed.includes(id)).forEach(id=>{
+    const c=CHIP[id], b=document.createElement("button");
+    b.className="chip"+(selChip===id?" sel":""); b.draggable=!state.done; b.dataset.id=id;
+    b.innerHTML = ST[S.cur].where==="explorer" ? esc(c.code) : hl(c.code);
+    b.addEventListener("dragstart",e=>{if(state.done){e.preventDefault();return}e.dataTransfer.setData("text/plain",id);e.dataTransfer.effectAllowed="move";b.classList.add("dragging");selChip=id});
+    b.addEventListener("dragend",()=>b.classList.remove("dragging"));
+    b.addEventListener("click",()=>{if(state.done)return;selChip=(selChip===id?null:id);sfx.click();renderBank()});
+    box.appendChild(b);
+  });
+}
+function slotEl(i,slot,placedId){
+  const b=document.createElement("button"); b.dataset.i=i;
+  if(placedId){ b.className="slot ok"; b.innerHTML='<span class="c">'+hl(CHIP[placedId].code)+'</span>'; b.disabled=true; }
+  else { b.className="slot"; b.textContent="⬇ اسحبي هنا: "+slot.hint; }
+  if(!placedId){
+    b.addEventListener("dragover",e=>{e.preventDefault();b.classList.add("over")});
+    b.addEventListener("dragleave",()=>b.classList.remove("over"));
+    b.addEventListener("drop",e=>{e.preventDefault();b.classList.remove("over");tryPlace(e.dataTransfer.getData("text/plain")||selChip,i)});
+    b.addEventListener("click",()=>{if(selChip)tryPlace(selChip,i);else toast("اختاري كودًا من صندوق الأكواد أولًا ثم انقري هذا المكان.")});
+  }
+  return b;
+}
+function line(n,ind,inner,isEl){
+  const d=document.createElement("div"); d.className="ln";
+  const no=document.createElement("span"); no.className="no"; no.textContent=n;
+  const src=document.createElement("span"); src.className="src"; src.style.paddingLeft=(ind*2)+"ch";
+  if(isEl) src.appendChild(inner); else src.innerHTML=inner;
+  d.append(no,src); return d;
+}
+/* يُعيد قائمة الأسطر كما تبدو في المحرر: عناصر ثابتة أو خانات إسقاط */
+function editorLines(){
+  const L=[]; const cur=S.cur;
+  if(cur<1) return L;
+  L.push({ind:0,html:'<span class="dt">&lt;!DOCTYPE html&gt;</span>'});
+  const get=(s,i)=>({step:s,i,slot:ST[s].slots[i],pid:S.st[s].placed[i]});
+  const add=(s,i)=>{const g=get(s,i);L.push({ind:g.slot.ind,slot:g})};
+  const sk=1;
+  if(cur>=sk){ add(1,0); add(1,1); add(1,2); }
+  for(let s=2;s<=cur;s++) for(let i=0;i<ST[s].slots.length;i++) add(s,i);
+  if(cur>=sk){ add(1,3); add(1,4); }
+  return L;
+}
+function renderIde(){
+  const expl=$("#expl"), tabs=$("#tabs"), code=$("#code"), st=ST[S.cur], state=S.st[S.cur];
+  const created = S.cur>0 || state.done;
+  // المستكشف
+  expl.innerHTML=`<h5>EXPLORER</h5><div class="fold">▾ GRADE10-CLASS</div>`;
+  if(created){ const f=document.createElement("button"); f.className="file act2"; f.textContent="🌐 Oman.html"; expl.appendChild(f); }
+  else { const slot=slotEl(0,st.slots[0],state.placed[0]); slot.classList.add("newslot"); expl.appendChild(slot); }
+  tabs.innerHTML = created ? '<div class="tab">🌐 Oman.html</div>' : '<div class="tab" style="border-top-color:#555">Welcome</div>';
+  $("#sbLang").textContent = created ? "HTML" : "Plain Text";
+  $("#ideTitle").textContent = created ? "Oman.html — Visual Studio Code" : "Welcome — Visual Studio Code";
+  code.innerHTML="";
+  if(!created){ code.innerHTML='<div class="welcome"><b>Visual Studio Code</b>ابدئي بإنشاء ملف Oman.html من المستكشف على اليسار</div>'; return; }
+  const L=editorLines(); let n=1;
+  if(!L.length){ code.appendChild(line(1,0,"",false)); return; }
+  L.forEach(r=>{
+    if(r.slot){ code.appendChild(line(n++,r.ind,slotEl(r.slot.i+"|"+r.slot.step,r.slot.slot,r.slot.pid),true)); }
+    else code.appendChild(line(n++,r.ind,r.html,false));
+  });
+  // أعد ربط الخانات بالخطوة الصحيحة (الخانات القديمة مقفلة)
+}
+function renderPreview(){
+  const frame=$("#prev"), created=S.cur>0||S.st[S.cur].done;
+  $("#url").textContent = created ? "127.0.0.1:5500/Oman.html" : "127.0.0.1:5500";
+  if(!created){ frame.srcdoc='<body style="font-family:sans-serif;color:#888;text-align:center;padding-top:80px" dir="rtl">لا توجد صفحة بعد.<br>أنشئي الملف Oman.html لتظهر المعاينة هنا.</body>'; return; }
+  const L=editorLines(); const parts=[];
+  L.forEach(r=>{ if(r.slot && r.slot.pid) parts.push(CHIP[r.slot.pid].code); });
+  let html=parts.join("\n").replace("<html>",'<html dir="rtl" lang="ar">');
+  if(!/<html/.test(html)) html='<meta charset="utf-8"><body dir="rtl" style="font-family:sans-serif">'+html;
+  else html='<meta charset="utf-8">'+html;
+  frame.srcdoc=html+'<style>body{font-family:Tahoma,Arial,sans-serif}</style>';
+}
+function tryPlace(chipId,slotKey){
+  const cur=S.cur, state=S.st[cur], st=ST[cur];
+  let idx = typeof slotKey==="string"&&slotKey.includes("|") ? parseInt(slotKey.split("|")[0],10) : parseInt(slotKey,10);
+  if(typeof slotKey==="string"&&slotKey.includes("|")&&parseInt(slotKey.split("|")[1],10)!==cur) return;
+  if(!chipId||!CHIP[chipId]||state.done||state.placed[idx]||state.placed.includes(chipId)) return;
+  const slot=st.slots[idx], chip=CHIP[chipId];
+  if(slot.acc.includes(chipId)){
+    state.placed[idx]=chipId; selChip=null; sfx.ok();
+    renderBank(); renderIde(); renderPreview();
+    if(state.placed.every(Boolean)) finishStep();
+  } else {
+    state.wrong++; selChip=null; sfx.bad();
+    const el=document.querySelector(`.slot[data-i="${slotKey}"]`)||document.querySelector(".newslot");
+    if(el){el.classList.add("shake");setTimeout(()=>el.classList.remove("shake"),450)}
+    toast("✖ "+(chip.step===cur&&chip.why?chip.why:("ليس هذا مكانه: "+slot.hint+"."))+"  (−½ درجة)","bad");
+    renderBank();
+  }
+}
+function stepScore(i){
+  const p=ST[i].pts, w=S.st[i].wrong;
+  return Math.max(p/2, Math.round((p-0.5*w)*2)/2);
+}
+function finishStep(){
+  const i=S.cur; S.st[i].done=true; S.s1[i]=stepScore(i);
+  updateStatus(); renderBank(); renderIde(); renderPreview();
+  const w=S.st[i].wrong, got=S.s1[i];
+  $("#stepMsg").textContent = (w===0?"🌟 ممتاز! من المحاولة الأولى — ":"✔ أحسنتِ — ")+`حصلتِ على ${fmt(got)} من ${ST[i].pts}`;
+  $("#s1bar").style.width=((i+1)/ST.length*100)+"%"; $("#s1barTxt").textContent=`${i+1} من ${ST.length} خطوات مكتملة`;
+  sfx.win(); confetti(innerWidth/2,innerHeight/2,50);
+  const nb=$("#nextStep"); nb.hidden=false; nb.textContent = i===ST.length-1 ? "إنهاء النشاط العملي ✔" : "الخطوة التالية ◀";
+  nb.focus();
+}
+$("#nextStep").onclick=()=>{
+  if(S.cur<ST.length-1){ S.cur++; loadStep(); }
+  else interlude("💻","اكتمل النشاط العملي!",`درجتك في المرحلة الأولى: <b><bdi dir="ltr">${fmt(sum(S.s1))} / 20</bdi></b><br>والآن إلى الاختبار القصير.`,"المرحلة الثانية ◀",()=>{S.stage=2;updateStatus();startQuiz(2)});
+};
+
+/* ============================================================
+   المرحلتان 2 و 3: بنوك الأسئلة (من الدروس 1–3 فقط)
+   ============================================================ */
+const O=(t,code)=>({t,code:!!code});
+const TF=[O("صح"),O("خطأ")];
+const QUIZ2 = [
+ {lvl:0,kind:"اختيار من متعدد",q:"أي الوسوم الآتية ينشئ أكبر حجم لعنوان في صفحة الويب؟",opts:[O("<h1>",1),O("<h6>",1),O("<head>",1),O("<hr>",1)],ans:0,why:"<h1> يعطي أكبر حجم عنوان و<h6> أصغر حجم، أما <head> فهو رأس الصفحة و<hr> خط فاصل."},
+ {lvl:0,kind:"صح / خطأ",q:"الوسم <ul> ينشئ قائمة مرتبة تظهر عناصرها بأرقام متسلسلة.",opts:TF,fixed:1,ans:1,why:"<ul> قائمة غير مرتبة تظهر بنقاط، أما القائمة المرتبة بالأرقام فتنشأ بالوسم <ol>."},
+ {lvl:0,kind:"اختيار من متعدد",q:"أي الأكواد الآتية ينشئ خطًا فاصلًا حجمه 4 ولونه أزرق؟",opts:[O('<hr size="4" color="blue">',1),O('<hr size="blue" color="4">',1),O('<br size="4" color="blue">',1),O('<hr line="4" color="blue">',1)],ans:0,why:"الوسم <hr> ينشئ الخط الفاصل، والسمة size تحدد الحجم (رقم) والسمة color تحدد اللون."},
+ {lvl:0,kind:"اكتشفي الخطأ البرمجي",q:"اكتشفي الخطأ في الكود الآتي:",code:"<ul>\n  <li>صلالة</li>\n  <li>طاقة</li>\n</ol>",opts:[O("وسم الإغلاق </ol> لا يطابق وسم الفتح <ul>"),O("لا يُستخدم الوسم <li> داخل القوائم"),O("لا يمكن كتابة أسماء الولايات داخل القائمة"),O("يجب أن يكون الوسم <li> خارج الوسم <ul>")],ans:0,why:"كل وسم فتح له وسم إغلاق مطابق له: <ul> يُغلق بـ </ul>."},
+ {lvl:0,kind:"اختيار من متعدد",q:"ما الترتيب الصحيح لتداخل وسوم الجدول من الخارج إلى الداخل؟",opts:[O("<table> ثم <tr> ثم <td>",1),O("<tr> ثم <table> ثم <td>",1),O("<td> ثم <tr> ثم <table>",1),O("<table> ثم <td> ثم <tr>",1)],ans:0,why:"الجدول <table> يحتوي صفوفًا <tr>، وكل صف يحتوي خلايا <td>."}
+];
+const QUIZ3 = [
+ {lvl:1,kind:"",q:"ماذا يعني اختصار HTML؟",opts:[O("HyperText Markup Language",1),O("Hyper Tool Make Language",1),O("High Text Machine Language",1),O("Home Text Markup Level",1)],ans:0,why:"HTML هي لغة ترميز النص التشعبي (HyperText Markup Language)."},
+ {lvl:1,kind:"",q:"أي وسم يُستخدم لكتابة فقرة نصية؟",opts:[O("<p>",1),O("<br>",1),O("<hr>",1),O("<a>",1)],ans:0,why:"<p> هو اختصار Paragraph أي فقرة."},
+ {lvl:1,kind:"",q:"أي قسم من صفحة الويب يحتوي على العناصر التي تظهر للمستخدم عند عرض الصفحة؟",opts:[O("قسم محتوى الصفحة <body>"),O("قسم رأس الصفحة <head>"),O("وسم العنوان <title>"),O("وسم البيانات الوصفية <meta>")],ans:0,why:"قسم <body> يضم الفقرات والصور والروابط وغيرها مما يظهر في الصفحة."},
+ {lvl:2,kind:"",q:"ما السمة التي تحدد مصدر الصورة (مسار ملفها) في الوسم <img>؟",opts:[O("src",1),O("alt",1),O("width",1),O("href",1)],ans:0,why:"السمة src (source) تحدد مسار ملف الصورة، أما alt فنص بديل."},
+ {lvl:2,kind:"",q:"ما الفرق بين الوسمين <ol> و<ul>؟",opts:[O("<ol> قائمة مرتبة (أرقام أو حروف) و<ul> قائمة غير مرتبة (نقاط)"),O("<ol> قائمة غير مرتبة و<ul> قائمة مرتبة"),O("كلاهما ينشئ جدولًا بصفوف وأعمدة"),O("لا فرق بينهما إطلاقًا")],ans:0,why:"<ol> للقوائم المرتبة (Ordered) و<ul> للقوائم غير المرتبة (Unordered)."},
+ {lvl:2,kind:"",q:"ما وظيفة السمة colspan في خلية الجدول؟",opts:[O("دمج عدة أعمدة في خلية واحدة"),O("دمج عدة صفوف في خلية واحدة"),O("إظهار حدود الجدول"),O("تحديد عرض الجدول")],ans:0,why:"colspan تدمج الأعمدة، أما rowspan فتدمج الصفوف، وborder تُظهر الحدود."},
+ {lvl:2,kind:"",q:"أي سمة تجعل الرابط يُفتح في علامة تبويب جديدة؟",opts:[O('target="_blank"',1),O('target="_self"',1),O('href="_new"',1),O('rel="blank"',1)],ans:0,why:'target="_blank" يفتح الصفحة في تبويب جديد، و_self يفتحها في النافذة نفسها.'},
+ {lvl:3,kind:"",q:"ما الذي سيظهر في المتصفح عند تنفيذ الكود الآتي؟",code:'<ol type="a">\n  <li>صلالة</li>\n  <li>طاقة</li>\n</ol>',opts:[O("قائمة ترقيمها بالحروف a ثم b"),O("قائمة بنقاط دائرية"),O("قائمة بالأرقام 1 ثم 2"),O("لن تظهر أي قائمة")],ans:0,why:"الوسم <ol> قائمة مرتبة، والسمة type=\"a\" تجعل الترقيم بالحروف."},
+ {lvl:3,kind:"",q:"اكتشفي الخطأ البرمجي في الكود الآتي:",code:'<img scr="Images_Videos/beach.jpg" width="600" height="400" alt="شاطئ">',opts:[O("كُتبت scr بدلًا من src في سمة مصدر الصورة"),O("يجب إضافة وسم إغلاق </img>"),O("قيمة width يجب أن تكون نصًا"),O("لا يمكن استخدام alt مع الوسم <img>")],ans:0,why:"الصواب src (source). والوسم <img> فارغ لا يحتاج وسم إغلاق."},
+ {lvl:3,kind:"",q:"في الكود الآتي، كيف سيظهر الصف الثاني من الجدول؟",code:'<table border="1">\n  <tr><td>1</td><td>2</td></tr>\n  <tr><td colspan="2">3</td></tr>\n</table>',opts:[O("خلية واحدة تمتد على عرض العمودين"),O("خليتان متساويتان"),O("ثلاث خلايا"),O("لن يظهر الصف الثاني")],ans:0,why:'colspan="2" تدمج خليتين أفقيًا فتظهر خلية واحدة بعرض العمودين.'}
+];
+const LV={0:["مستوى المرحلة","lv0"],1:["مستوى سهل 🟢","lv1"],2:["مستوى متوسط 🟡","lv2"],3:["تحدٍّ برمجي متقدم 🔴","lv3"]};
+
+function startQuiz(stage){
+  const data = stage===2?QUIZ2:QUIZ3, per = stage===2?2:1;
+  const items = data.map(d=>{
+    if(d.fixed) return {...d,order:d.opts.map((_,i)=>i)};
+    const order=shuffle(d.opts.map((_,i)=>i)); return {...d,order};
+  });
+  const store = stage===2?S.quiz:S.enr; store.length=0;
+  const root = $(stage===2?"#q2":"#q3"); let i=0;
+  show(stage===2?"s2":"s3");
+  const title = stage===2?"المرحلة 2: الاختبار القصير":"المرحلة 3: النشاط الإثرائي المتدرج";
+  function render(){
+    const d=items[i];
+    const [lt,lc]=LV[d.lvl];
+    root.innerHTML=`
+      <h2 class="t">${title}</h2>
+      <div class="qhead"><div><span class="badge ${lc}">${lt}</span> ${d.kind?`<span class="badge" style="background:#eef3f0">${d.kind}</span>`:""}</div>
+        <div style="min-width:200px"><div class="bar"><i style="width:${i/items.length*100}%"></i></div><div class="hint" style="text-align:center">سؤال ${i+1} من ${items.length} · ${per} ${per===1?"درجة":"درجتان"}</div></div></div>
+      <div class="qtext">${esc(d.q)}</div>
+      ${d.code?`<pre class="qcode">${d.code.split("\n").map(hl).join("\n")}</pre>`:""}
+      <div class="opts" id="opts"></div><div id="fbBox"></div>`;
+    const box=root.querySelector("#opts");
+    d.order.forEach((oi,pos)=>{
+      const o=d.opts[oi], b=document.createElement("button"); b.className="opt"; b.dataset.oi=oi;
+      b.innerHTML=`<span class="k">${["أ","ب","ج","د"][pos]}</span><span>${o.code?`<span class="cd">${esc(o.t)}</span>`:esc(o.t)}</span>`;
+      b.onclick=()=>answer(oi);
+      box.appendChild(b);
+    });
+  }
+  function answer(oi){
+    const d=items[i], right=(oi===d.ans);
+    root.querySelectorAll("#opts .opt").forEach(b=>{
+      b.disabled=true; const v=+b.dataset.oi;
+      if(v===d.ans) b.classList.add("right"); else if(v===oi) b.classList.add("wrong");
+    });
+    store[i]=right?per:0; updateStatus();
+    right?sfx.ok():sfx.bad(); if(right) confetti(innerWidth/2,innerHeight/2,25);
+    root.querySelector("#fbBox").innerHTML=`<div class="fb ${right?"good":"bad"}"><b>${right?`✔ إجابة صحيحة! (+${per})`:"✖ إجابة غير صحيحة (0)"}</b><br>${esc(d.why)}</div>
+      <div style="text-align:end"><button class="btn" id="nq">${i<items.length-1?"السؤال التالي ◀":"عرض نتيجة المرحلة ✔"}</button></div>`;
+    const nq=root.querySelector("#nq");nq.onclick=()=>{ if(i<items.length-1){i++;render();window.scrollTo({top:0,behavior:"smooth"})} else endStage() };
+    nq.focus();
+  }
+  function endStage(){
+    const got=sum(store), max=per*items.length;
+    if(stage===2) interlude("📝","انتهى الاختبار القصير",`درجتك في المرحلة الثانية: <b><bdi dir="ltr">${fmt(got)} / ${max}</bdi></b><br>بقيت مرحلة واحدة!`,"المرحلة الثالثة ◀",()=>{S.stage=3;updateStatus();startQuiz(3)});
+    else { S.stage=4; showResult(); }
+  }
+  render();
+}
+
+/* ============================================================
+   شاشة النتيجة والإرسال
+   ============================================================ */
+function message(p){
+  if(p>=90) return "🌟 رائع جدًا! أنتِ مبرمجة ويب متألقة، استمري على هذا التميز.";
+  if(p>=75) return "👏 أحسنتِ! أداء ممتاز، القليل من المراجعة وتصلين إلى الدرجة الكاملة.";
+  if(p>=55) return "👍 جهد طيب! راجعي الوسوم والسمات التي أخطأتِ فيها وستتحسنين بسرعة.";
+  return "💪 بداية جيدة! أعيدي قراءة الدروس وجرّبي كتابة الوسوم في VS Code، وستنجحين بإذن الله.";
+}
+function showResult(){
+  const s=sc(), t=total(); updateStatus();
+  $("#rTitle").textContent=`النتيجة النهائية — ${S.full||S.two} · ${S.cls}`;
+  $("#rTotal").innerHTML=`<bdi dir="ltr">${fmt(t)}<small> / 40</small></bdi>`;
+  $("#rMsg").textContent=message(t/40*100);
+  const row=(n,g,m)=>`<div class="rrow"><div class="top"><span>${n}</span><bdi dir="ltr">${fmt(g)} / ${m}</bdi></div><div class="bar"><i style="width:${g/m*100}%"></i></div></div>`;
+  $("#rRows").innerHTML=row("المرحلة 1: النشاط العملي (VS Code)",s.practical,20)+row("المرحلة 2: الاختبار القصير",s.quiz,10)+row("المرحلة 3: النشاط الإثرائي",s.enr,10);
+  show("result"); sfx.win(); confetti(innerWidth/2,innerHeight/3,160);
+  
+}
+function payload(){
+  const s=sc(), now=new Date();
+  return { id:S.id, clientTime:now.toISOString(), localTime:now.toLocaleString("ar-OM",{timeZone:"Asia/Muscat"}),
+    two:S.two, full:S.full, cls:S.cls, practical:s.practical, quiz:s.quiz, enrichment:s.enr, total:s.practical+s.quiz+s.enr };
+}
+function markSent(){ const b=$("#sendBtn"); b.disabled=true; b.textContent="✔ تم الإرسال"; $("#sendMsg").className="sendmsg ok"; $("#sendMsg").textContent="تم إرسال نتيجتك إلى المعلمة. بارك الله في جهدك! 🌟"; }
+$("#sendBtn").onclick=async()=>{
+  const m=$("#sendMsg"), b=$("#sendBtn");
+  if(S.sent) return;
+  if(!SCRIPT_URL){ m.className="sendmsg no"; m.textContent="⚠ لم يُضبط رابط Google Apps Script بعد. اطلبي من المعلمة تحديث الملف، أو استخدمي زر «نسخ النتيجة»."; return; }
+  b.disabled=true; b.textContent="جارٍ الإرسال…"; m.className="sendmsg"; m.textContent="";
+  const body=JSON.stringify(Object.assign({action:"submit",key:S.key,attempt:S.attempt},payload()));
+  const opts={method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:body};
+  let done=false, msg="";
+  try{
+    const r=await withTimeout(fetch(SCRIPT_URL,opts),20000), j=await r.json();
+    if(j.ok||j.duplicate){done=true} else {msg=j.duplicate?"":"رفض النظام التسليم: "+(j.error||"")}
+  }catch(e){
+    // بعض المتصفحات لا تسمح بقراءة الرد: نعيد الإرسال بصيغة لا تُقرأ (الخادم يمنع التكرار)
+    try{ await fetch(SCRIPT_URL,Object.assign({mode:"no-cors"},opts)); done=true; }catch(e2){ msg="تعذّر الإرسال، تأكدي من اتصال الإنترنت وحاولي مرة أخرى."; }
+  }
+  if(done){ S.sent=true; lset(S.key,{attempts:lget(S.key).attempts,submitted:true}); markSent(); sfx.win(); confetti(); }
+  else { b.disabled=false; b.textContent="📤 إعادة محاولة الإرسال"; m.className="sendmsg no"; m.textContent=msg||"تعذّر الإرسال."; }
+};
+$("#copyBtn").onclick=async()=>{
+  const p=payload(), txt=`نتيجة تقنية المعلومات (الصف العاشر)\nالطالبة: ${p.full||p.two} | الصف: ${p.cls}\nالنشاط العملي: ${fmt(p.practical)}/20\nالاختبار القصير: ${fmt(p.quiz)}/10\nالنشاط الإثرائي: ${fmt(p.enrichment)}/10\nالمجموع: ${fmt(p.total)}/40`;
+  try{await navigator.clipboard.writeText(txt);toast("تم نسخ النتيجة ✔","good")}catch(e){toast("تعذّر النسخ تلقائيًا","bad")}
+};
+</script>
+</body>
+</html>
