@@ -163,6 +163,16 @@ pre.qcode{direction:ltr;text-align:left;background:var(--ide);color:#d4d4d4;bord
 #toast.bad{background:#991b1b}#toast.good{background:#166534}
 #fx{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:90}
 @media(max-width:520px){#status{padding:6px 8px;gap:6px}.dot{font-size:11px;padding:2px 6px;gap:3px;white-space:nowrap}.dot b{width:16px;height:16px;font-size:10px}.dots{gap:3px}.score{padding:2px 8px;font-size:13px}.qtext{font-size:18px}}
+.rep{text-align:start;margin:18px 0}
+.rh{margin:18px 0 6px;color:var(--green-d);font-size:17px}
+.rtw{overflow-x:auto}
+.rt{width:100%;border-collapse:collapse;font-size:14px;background:#fff}
+.rt th{background:var(--green);color:#fff;padding:7px 8px;text-align:center}
+.rt td{border:1px solid var(--line);padding:6px 8px;text-align:center;vertical-align:top}
+.rt td.l{text-align:start}
+.rt tr.rok td{background:#f0fbf5}.rt tr.rno td{background:#fff3f4}
+.rt tfoot td{background:var(--green-l);font-weight:800}
+@media print{.brand,#status,#sendBtn,#printBtn,#copyBtn,#sendMsg,#fx,#toast{display:none!important}body{background:#fff}.card{box-shadow:none;border:0}.rtw{overflow:visible}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -267,8 +277,9 @@ pre.qcode{direction:ltr;text-align:left;background:var(--ide);color:#d4d4d4;bord
       <div class="total" id="rTotal"></div>
       <div class="msg" id="rMsg"></div>
       <div class="rows" id="rRows"></div>
-      <details id="rDet" style="text-align:start;margin:10px 0 18px"><summary style="cursor:pointer;font-weight:700">🔎 تفصيل إجاباتك</summary><div id="rDetBody" style="white-space:pre-line;line-height:1.9;margin-top:8px"></div></details>
+      <div id="rep" class="rep"><h2 class="t" style="margin-top:6px">📑 التقرير التفصيلي للدرجات</h2><div id="repBody"></div></div>
       <button class="btn red" id="sendBtn">📤 إرسال النتيجة للمعلمة</button>
+      <button class="btn ghost" id="printBtn" style="margin-inline-start:8px">🖨 طباعة / حفظ PDF</button>
       <button class="btn ghost" id="copyBtn" style="margin-inline-start:8px">📋 نسخ النتيجة</button>
       <div class="sendmsg" id="sendMsg"></div>
     </div>
@@ -675,7 +686,7 @@ function showResult(){
   $("#rMsg").textContent=message(t/40*100);
   const row=(n,g,m)=>`<div class="rrow"><div class="top"><span>${n}</span><bdi dir="ltr">${fmt(g)} / ${m}</bdi></div><div class="bar"><i style="width:${g/m*100}%"></i></div></div>`;
   $("#rRows").innerHTML=row("المرحلة 1: النشاط العملي (VS Code)",s.practical,20)+row("المرحلة 2: الاختبار القصير",s.quiz,10)+row("المرحلة 3: النشاط الإثرائي",s.enr,10);
-  $("#rDetBody").textContent="النشاط العملي:\n"+detailText(1)+"\n\nالاختبار القصير:\n"+detailText(2)+"\n\nالنشاط الإثرائي:\n"+detailText(3);
+  $("#repBody").innerHTML=reportHTML();
   show("result"); sfx.win(); confetti(innerWidth/2,innerHeight/3,160);
   
 }
@@ -691,11 +702,39 @@ function detailText(stage){
     return l.ok ? "س"+(i+1)+lv+": ✔ "+per+"/"+per : "س"+(i+1)+lv+": ✖ 0/"+per+" (اختارت: "+String(l.chosen).slice(0,45)+")";
   }).join("\n");
 }
+function reportItems(){
+  var out=[], n1={1:"سهل",2:"متوسط",3:"تحدٍّ"};
+  ST.forEach(function(st,i){
+    var x=S.st[i]||{wrong:0,done:false}, got=x.done?S.s1[i]:0;
+    out.push({stage:1,no:i+1,item:st.title,res:x.done?"✔ مكتملة":"✖ لم تُنجز",ok:!!x.done,got:got,max:st.pts,
+      note:x.done?(x.wrong?"خُصم "+fmt(st.pts-got)+" بسبب "+x.wrong+" محاولة خاطئة":"أُنجزت من المحاولة الأولى"):("لم تُنجز"+(x.wrong?" ("+x.wrong+" محاولة خاطئة)":""))});
+  });
+  [2,3].forEach(function(stage){
+    var data=stage===2?QUIZ2:QUIZ3, per=stage===2?2:1, log=(S.qlog&&S.qlog[stage])||[];
+    data.forEach(function(d,i){
+      var l=log[i], lv=(stage===3&&n1[d.lvl])?"["+n1[d.lvl]+"] ":"", right=l&&l.ok;
+      out.push({stage:stage,no:i+1,item:lv+d.q.slice(0,80),res:!l?"✖ لم تُجب":(right?"✔ صحيحة":"✖ خاطئة"),ok:!!right,got:right?per:0,max:per,
+        note:!l?"لم تُجب":(right?"إجابة صحيحة":"اختارت: "+String(l.chosen).slice(0,60)+" | الصحيحة: "+String(d.opts[d.ans].t).slice(0,60))});
+    });
+  });
+  return out;
+}
+function reportHTML(){
+  var items=reportItems(), names={1:"المرحلة 1: النشاط العملي (VS Code)",2:"المرحلة 2: الاختبار القصير",3:"المرحلة 3: النشاط الإثرائي"}, h="";
+  [1,2,3].forEach(function(st){
+    var rows=items.filter(function(x){return x.stage===st}), g=0, m=0;
+    h+='<h3 class="rh">'+names[st]+'</h3><div class="rtw"><table class="rt"><thead><tr><th>م</th><th>البند</th><th>النتيجة</th><th>الدرجة</th><th>ملاحظات</th></tr></thead><tbody>';
+    rows.forEach(function(x){g+=x.got;m+=x.max;
+      h+='<tr class="'+(x.ok?"rok":"rno")+'"><td>'+x.no+'</td><td class="l">'+esc(x.item)+'</td><td>'+esc(x.res)+'</td><td><bdi dir="ltr">'+fmt(x.got)+' / '+x.max+'</bdi></td><td class="l">'+esc(x.note)+'</td></tr>';});
+    h+='</tbody><tfoot><tr><td colspan="3">مجموع المرحلة</td><td colspan="2"><bdi dir="ltr">'+fmt(g)+' / '+m+'</bdi></td></tr></tfoot></table></div>';
+  });
+  return h;
+}
 function payload(status){
   const s=sc(), now=new Date();
   return { id:S.id, key:S.key, attempt:S.attempt, status:status||"جارية", clientTime:now.toISOString(),
     two:S.two, full:S.full, cls:S.cls, practical:s.practical, quiz:s.quiz, enrichment:s.enr, total:s.practical+s.quiz+s.enr,
-    d1:detailText(1), d2:detailText(2), d3:detailText(3) };
+    d1:detailText(1), d2:detailText(2), d3:detailText(3), items:reportItems() };
 }
 /* إرسال تلقائي للتقدم بعد كل خطوة/سؤال (لا يمنع المتابعة إن فشل) */
 function sync(status){
@@ -721,6 +760,7 @@ $("#sendBtn").onclick=async()=>{
   if(done){ S.sent=true; lset(S.key,{attempts:lget(S.key).attempts,submitted:true}); markSent(); sfx.win(); confetti(); }
   else { b.disabled=false; b.textContent="📤 إعادة محاولة الإرسال"; m.className="sendmsg no"; m.textContent=msg||"تعذّر الإرسال."; }
 };
+$("#printBtn").onclick=function(){window.print()};
 $("#copyBtn").onclick=async()=>{
   const p=payload(), txt=`نتيجة تقنية المعلومات (الصف العاشر)\nالطالبة: ${p.full||p.two} | الصف: ${p.cls}\nالنشاط العملي: ${fmt(p.practical)}/20\nالاختبار القصير: ${fmt(p.quiz)}/10\nالنشاط الإثرائي: ${fmt(p.enrichment)}/10\nالمجموع: ${fmt(p.total)}/40`;
   try{await navigator.clipboard.writeText(txt);toast("تم نسخ النتيجة ✔","good")}catch(e){toast("تعذّر النسخ تلقائيًا","bad")}

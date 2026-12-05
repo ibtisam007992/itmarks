@@ -18,11 +18,13 @@ const MAX_ATTEMPTS = 2;
 const DONE = 'مسلّمة';
 const H_RES = ['آخر تحديث','أول حرفين','الاسم','الصف','رقم المحاولة','الحالة','النشاط العملي (20)','الاختبار القصير (10)','النشاط الإثرائي (10)','المجموع (40)','تفصيل النشاط العملي','تفصيل الاختبار القصير','تفصيل النشاط الإثرائي','المعرّف','المفتاح'];
 const H_ATT = ['التاريخ والوقت','المفتاح','الصف','الاسم'];
+const REPORT = 'التقرير';
+const H_REP = ['المعرّف','المفتاح','الاسم','الصف','المحاولة','المرحلة','م','البند','النتيجة','الدرجة','من','ملاحظات','آخر تحديث'];
 const TEXT_COLS_RES = [1,2,3,4,6,11,12,13,14,15];
 
 function setup() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
-  [[RESULTS, H_RES, TEXT_COLS_RES], [ATTEMPTS, H_ATT, [1,2,3,4]]].forEach(function (a) {
+  [[RESULTS, H_RES, TEXT_COLS_RES], [ATTEMPTS, H_ATT, [1,2,3,4]], [REPORT, H_REP, [1,2,3,4,8,9,12,13]]].forEach(function (a) {
     const sh = ss.getSheetByName(a[0]) || ss.insertSheet(a[0]);
     // ترحيل: إن كانت الترويسة القديمة مختلفة تُفرَّغ الورقة (بيانات تجريبية فقط)
     if (sh.getLastRow() > 0 && String(sh.getRange(1, 1).getValue()) !== a[1][0] && a[0] === RESULTS) sh.clear();
@@ -33,6 +35,8 @@ function setup() {
     a[2].forEach(function (c) { sh.getRange(2, c, sh.getMaxRows() - 1, 1).setNumberFormat('@'); });
     sh.setColumnWidths(1, a[1].length, 130);
   });
+  ss.getSheetByName(REPORT).setColumnWidths(8, 1, 320);
+  ss.getSheetByName(REPORT).setColumnWidth(12, 380);
   const r = ss.getSheetByName(RESULTS);
   r.setColumnWidths(11, 3, 330);
   r.getRange(2, 11, r.getMaxRows() - 1, 3).setWrap(true).setVerticalAlignment('top');
@@ -87,12 +91,26 @@ function doPost(e) {
     const idx = col_(res, 14).indexOf(id);
     if (idx === -1) res.appendRow(row);
     else res.getRange(idx + 2, 1, 1, row.length).setValues([row]);
+    if (Array.isArray(d.items) && d.items.length) writeReport_(ss, id, key, d, now);
     return out_({ ok: true });
   } catch (err) {
     return out_({ ok: false, error: String(err) });
   } finally {
     try { lock.releaseLock(); } catch (x) {}
   }
+}
+
+/** يكتب بنود التقرير (صف لكل بند) ويحدّثها في مكانها لنفس المحاولة */
+function writeReport_(ss, id, key, d, now) {
+  let sh = ss.getSheetByName(REPORT);
+  if (!sh) { setup(); sh = ss.getSheetByName(REPORT); }
+  const rows = d.items.slice(0, 60).map(function (x) {
+    return [id, key, clean_(d.full || d.two, 60), clean_(d.cls, 12), num_(d.attempt, 2), num_(x.stage, 3), num_(x.no, 99),
+      clean_(x.item, 200), clean_(x.res, 20), num_(x.got, 20), num_(x.max, 20), clean_(x.note, 300), now];
+  });
+  const first = col_(sh, 1).indexOf(id);
+  if (first === -1) sh.getRange(sh.getLastRow() + 1, 1, rows.length, rows[0].length).setValues(rows);
+  else sh.getRange(first + 2, 1, rows.length, rows[0].length).setValues(rows);
 }
 
 function num_(v, max) { v = Number(v); return isFinite(v) ? Math.min(Math.max(Math.round(v * 2) / 2, 0), max) : 0; }
