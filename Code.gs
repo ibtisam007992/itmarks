@@ -15,6 +15,8 @@ const RESULTS = 'النتائج';
 const ATTEMPTS = 'المحاولات';
 const TZ = 'Asia/Muscat';
 const MAX_ATTEMPTS = 10;
+// إيقاف استقبال النتائج مؤقتًا حتى هذا التاريخ (لإعادة الفتح: احذفي القيمة أو اجعليها تاريخًا ماضيًا)
+const CLOSED_UNTIL = new Date('2026-12-17T00:00:00+04:00');
 const DONE = 'مسلّمة';
 const NOTIFY = true;   // إرسال بريد للمعلمة عند كل تسليم (حد Gmail اليومي ≈100 رسالة)
 const SUMMARY = 'الملخص';
@@ -68,6 +70,7 @@ function doGet(e) {
 }
 
 function doPost(e) {
+  if (new Date() < CLOSED_UNTIL) return out_({ ok: false, closed: true, error: 'استقبال النتائج متوقف مؤقتًا' });
   const lock = LockService.getScriptLock();
   try {
     lock.waitLock(20000);
