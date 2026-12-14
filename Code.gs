@@ -16,7 +16,7 @@ const ATTEMPTS = 'المحاولات';
 const TZ = 'Asia/Muscat';
 const MAX_ATTEMPTS = 10;
 // إيقاف استقبال النتائج مؤقتًا حتى هذا التاريخ (لإعادة الفتح: احذفي القيمة أو اجعليها تاريخًا ماضيًا)
-const CLOSED_UNTIL = new Date('2026-12-17T00:00:00+04:00');
+const CLOSED_UNTIL = new Date('2000-01-01T00:00:00+04:00'); // الاستقبال مفتوح
 const DONE = 'مسلّمة';
 const NOTIFY = true;   // إرسال بريد للمعلمة عند كل تسليم (حد Gmail اليومي ≈100 رسالة)
 const SUMMARY = 'الملخص';
